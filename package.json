@@ -1,0 +1,27 @@
+{
+  "name": "stoa",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Stoa — architecture visualizer & verifier for Claude Code (development repo). The published CLI is assembled into dist-npm/ by release/assemble.mjs and is named stoa-plugin on npm.",
+  "scripts": {
+    "dev": "npm run dev --prefix web",
+    "build": "npm run build --prefix web",
+    "lint": "npm run lint --prefix web",
+    "ci": "bash scripts/ci.sh",
+    "ci:check": "bash scripts/ci.sh check",
+    "ci:e2e": "bash scripts/ci.sh e2e",
+    "ci:all": "bash scripts/ci.sh all",
+    "smoke": "bash scripts/smoke.sh",
+    "release": "node release/assemble.mjs",
+    "release:dry": "node release/assemble.mjs && npm pack --dry-run ./dist-npm",
+    "release:publish": "node release/assemble.mjs && npm publish ./dist-npm"
+  },
+  "engines": {
+    "node": ">=18.18"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/zenconnor/stoa.git"
+  }
+}

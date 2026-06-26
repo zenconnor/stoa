@@ -1,0 +1,31 @@
+# Local development for Stoa.
+#
+#   docker compose up --build
+#
+# Then open http://localhost:3000. Edit anything under web/ on your host and the
+# change is picked up live inside the container.
+
+services:
+  stoa:
+    build: .
+    ports:
+      - "3000:3000"
+    volumes:
+      # Bind-mount the repo so host edits are live inside the container…
+      - .:/app
+      # …but keep node_modules inside the container (a named volume), so the
+      # host OS/arch never clobbers the Linux-built dependencies.
+      - web_node_modules:/app/web/node_modules
+      # Keep the container's dev build (.next) isolated from the host. Otherwise
+      # a host-side `npm run build` / `node release/assemble.mjs` (which write a
+      # production .next) corrupts the running dev server's build.
+      - web_next:/app/web/.next
+    environment:
+      - CHOKIDAR_USEPOLLING=true # reliable file-watching across the bind mount
+      - WATCHPACK_POLLING=true
+    stdin_open: true
+    tty: true
+
+volumes:
+  web_node_modules:
+  web_next:

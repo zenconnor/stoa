@@ -1,0 +1,11 @@
+node_modules/
+.next/
+out/
+.env
+*.tgz
+
+# Stoa-generated, account-specific snapshots (regenerated on Sync)
+cloudflare-resources.json
+supabase-resources.json
+CLOUDFLARE.md
+SUPABASE.md

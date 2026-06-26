@@ -1,0 +1,627 @@
+:root {
+  --bg: #080b11;
+  --panel: #0f1622;
+  --canvas: #0a0e16;
+  --border: #2a3850;
+  --text: #f2f6fc;
+  --muted: #aeb9cb;
+  --accent: #3d8bf5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.wrap {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 32px 24px 64px;
+}
+
+/* ---- Top navigation ---------------------------------------------------- */
+.nav {
+  border-bottom: 1.5px solid var(--border);
+  background: var(--panel);
+}
+.nav-inner {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  height: 52px;
+}
+.nav-brand {
+  font-weight: 700;
+  letter-spacing: 3px;
+  font-size: 15px;
+  color: var(--text);
+}
+.nav-tabs {
+  display: flex;
+  gap: 4px;
+}
+.nav-tab {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 3px;
+  font-size: 14px;
+  color: var(--muted);
+  text-decoration: none;
+  border: 1px solid transparent;
+}
+.nav-tab:hover {
+  color: var(--text);
+  background: #16202f;
+}
+.nav-tab.active {
+  color: var(--text);
+  border-color: var(--accent);
+  background: #13243a;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 24px;
+}
+
+header p {
+  margin: 6px 0 0;
+  color: var(--muted);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin: 24px 0;
+}
+
+button {
+  background: var(--panel);
+  color: var(--text);
+  border: 1.5px solid var(--border);
+  border-radius: 3px;
+  padding: 9px 15px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s;
+}
+
+button:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: #16202f;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #06101f;
+  font-weight: 600;
+}
+
+button.primary:hover:not(:disabled) {
+  background: #5a9df8;
+}
+
+.meta {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.canvas {
+  background: var(--canvas);
+  border: 1.5px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden; /* React Flow manages its own scroll/pan */
+  /* Break out wider than the 1000px text column, capped to the viewport so the
+     schematic has more room. Centered on the viewport, no horizontal scroll. */
+  width: min(1320px, calc(100vw - 40px));
+  margin-left: 50%;
+  transform: translateX(-50%);
+  margin-top: 18px; /* space between the status header and the diagram */
+}
+
+/* ---- React Flow dark-theme overrides ---------------------------------- */
+.react-flow {
+  background: var(--canvas);
+}
+.react-flow__node {
+  /* Strip the default white box — our TierNode provides all styling */
+  background: none !important;
+  border: none !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  font-size: inherit;
+}
+.react-flow__node.selected > div,
+.react-flow__node:focus > div {
+  outline: none;
+}
+.react-flow__controls {
+  background: var(--panel) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 2px !important;
+  box-shadow: none !important;
+}
+.react-flow__controls-button {
+  background: var(--panel) !important;
+  border-bottom: 1px solid var(--border) !important;
+  fill: var(--muted) !important;
+}
+.react-flow__controls-button:hover {
+  background: var(--border) !important;
+}
+.react-flow__controls-button svg path,
+.react-flow__controls-button svg rect {
+  fill: var(--muted) !important;
+}
+.react-flow__attribution {
+  background: transparent;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.legend {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.swatch {
+  width: 13px;
+  height: 13px;
+  border-radius: 0; /* square — schematic component marker */
+  display: inline-block;
+}
+
+.error {
+  background: #2a0f12;
+  border: 1px solid #6b2630;
+  color: #ffb4bd;
+  padding: 12px 14px;
+  border-radius: 8px;
+  margin-top: 16px;
+  font-size: 13px;
+}
+
+/* ---- Cloudflare screen ------------------------------------------------- */
+.panel {
+  background: var(--panel);
+  border: 1.5px solid var(--border);
+  border-radius: 4px;
+  padding: 22px;
+  margin-top: 20px;
+}
+
+.cf-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 520px;
+}
+.cf-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.cf-field em {
+  font-style: normal;
+  opacity: 0.7;
+}
+.cf-field input {
+  background: var(--canvas);
+  border: 1.5px solid var(--border);
+  border-radius: 3px;
+  padding: 10px 12px;
+  color: var(--text);
+  font-size: 14px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.cf-field input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.cf-form-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 2px;
+}
+.cf-hint {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.6;
+  margin: 4px 0 0;
+}
+.cf-hint code {
+  background: var(--canvas);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 1px 5px;
+  font-size: 11px;
+  color: #d6deea;
+}
+.cf-hint a {
+  color: var(--accent);
+}
+
+.cf-account-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cf-account {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  text-align: left;
+}
+
+/* Status block */
+.cf-status {
+  background: var(--panel);
+  border: 1.5px solid var(--border);
+  border-radius: 4px;
+  padding: 16px 18px;
+  margin-top: 20px;
+  /* Match the diagram canvas width (break out of the 1000px text column). */
+  width: min(1320px, calc(100vw - 40px));
+  margin-left: 50%;
+  transform: translateX(-50%);
+}
+.cf-status-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.cf-status-id {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+.cf-status-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cf-auto {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.cf-badge {
+  font-style: normal;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  background: var(--canvas);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 1px 5px;
+  margin-left: 8px;
+  color: var(--muted);
+}
+.cf-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.cf-dot.live {
+  background: #3ddc97;
+  box-shadow: 0 0 0 3px rgba(61, 220, 151, 0.18);
+}
+.cf-dot.warn {
+  background: #ffb224;
+  box-shadow: 0 0 0 3px rgba(255, 178, 36, 0.18);
+}
+
+.cf-counts {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.cf-count {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+}
+.cf-count-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 0;
+  align-self: center;
+}
+.cf-count-n {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text);
+}
+.cf-count-label {
+  font-size: 13px;
+  color: var(--muted);
+}
+.cf-updated {
+  margin-left: auto;
+}
+.cf-warnings {
+  margin-top: 12px;
+  font-size: 12px;
+  color: #ffd08a;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.cf-empty {
+  padding: 40px 20px;
+  text-align: center;
+}
+.cf-sync-msg {
+  margin-top: 12px;
+  font-size: 13px;
+  color: #7ee2b8;
+}
+.cf-tip {
+  margin: 10px 2px 0;
+  font-size: 12px;
+}
+
+/* Resource detail panel */
+.cf-detail {
+  background: var(--panel);
+  border: 1.5px solid var(--border);
+  border-radius: 4px;
+  padding: 18px 20px;
+  margin-top: 16px;
+}
+.cf-detail-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.cf-detail-head h3 {
+  margin: 4px 0 0;
+  font-size: 18px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.cf-detail-head > button {
+  border: none;
+  background: none;
+  color: var(--muted);
+  font-size: 16px;
+  padding: 4px 8px;
+}
+.cf-detail-head > button:hover {
+  color: var(--text);
+  background: none;
+}
+.cf-detail-kind {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--accent);
+  font-weight: 600;
+}
+.cf-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 14px 0 16px;
+}
+.cf-row {
+  display: flex;
+  gap: 14px;
+  font-size: 13px;
+}
+.cf-row-label {
+  flex: 0 0 110px;
+  color: var(--muted);
+}
+.cf-row-value {
+  color: var(--text);
+  word-break: break-word;
+}
+.cf-row-value a {
+  color: var(--accent);
+}
+.cf-row-value em {
+  color: var(--muted);
+}
+.cf-binding-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cf-binding-list code {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--canvas);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 2px 7px;
+  font-size: 12px;
+  color: #d6deea;
+}
+.cf-binding-list code i {
+  font-style: normal;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+/* Snippet copy blocks */
+.cf-snippet {
+  margin-top: 12px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.cf-snippet-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--canvas);
+  border-bottom: 1px solid var(--border);
+  padding: 6px 12px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.cf-snippet-head button {
+  padding: 3px 10px;
+  font-size: 12px;
+  border-radius: 3px;
+}
+.cf-snippet pre {
+  margin: 0;
+  padding: 12px;
+  background: #070a10;
+  color: #d6deea;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12.5px;
+  line-height: 1.5;
+  overflow-x: auto;
+}
+
+/* Supabase column table inside the detail panel */
+.sb-cols {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+  margin: 14px 0 4px;
+  font-size: 13px;
+}
+.sb-col {
+  display: grid;
+  grid-template-columns: 2fr 1.5fr 0.6fr 0.5fr;
+  gap: 10px;
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.sb-col:last-child {
+  border-bottom: none;
+}
+.sb-col-head {
+  background: var(--canvas);
+  color: var(--muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.sb-col span:first-child {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--text);
+}
+.sb-type {
+  color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Blueprint view */
+.bp-sources {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+}
+.bp-src.on {
+  color: #7ee2b8;
+}
+.bp-src.off {
+  color: var(--muted);
+}
+.bp-flows {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 10px;
+  font-size: 12px;
+}
+.bp-flows-label {
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-size: 10px;
+}
+
+.bp-issues {
+  margin-top: 18px;
+}
+.bp-issues h3 {
+  font-size: 15px;
+  margin: 0 0 10px;
+}
+.bp-issue {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  padding: 9px 12px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  margin-bottom: 8px;
+}
+.bp-issue.drift {
+  background: #2a0f12;
+  border-color: #6b2630;
+  color: #ffb4bd;
+}
+.bp-issue.unplanned {
+  background: #2a1f08;
+  border-color: #6b521f;
+  color: #ffd08a;
+}
+.bp-issue-tag {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  padding: 2px 6px;
+  border-radius: 2px;
+  background: rgba(0, 0, 0, 0.3);
+  flex-shrink: 0;
+}

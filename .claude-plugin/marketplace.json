@@ -1,0 +1,23 @@
+{
+  "name": "stoa",
+  "owner": {
+    "name": "zenconnor"
+  },
+  "metadata": {
+    "description": "The Stoa plugin — gives Claude a project's Stoa architecture and Cloudflare/Supabase resource files so it builds against the real, intended infrastructure."
+  },
+  "plugins": [
+    {
+      "name": "stoa",
+      "source": {
+        "source": "github",
+        "repo": "zenconnor/stoa"
+      },
+      "description": "Reads a repo's Stoa files (architecture.md, cloudflare-resources.json, CLOUDFLARE.md, supabase-resources.json, SUPABASE.md) so Claude builds follow the intended architecture and use the project's real Cloudflare/Supabase resources with the correct bindings.",
+      "version": "0.2.0",
+      "author": {
+        "name": "zenconnor"
+      }
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "name": "stoa-plugin",
+  "description": "Open a localhost GUI to visualize your app's architecture from architecture.md — built for working alongside Claude Code. Optional verification against live Cloudflare and Supabase resources.",
+  "bin": {
+    "stoa": "bin/stoa.js"
+  },
+  "files": [
+    "bin/",
+    "skills/",
+    "templates/",
+    "web/.next/standalone/",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=18.18"
+  },
+  "keywords": [
+    "architecture",
+    "visualizer",
+    "cloudflare",
+    "supabase",
+    "claude-code",
+    "diagram",
+    "cli"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/zenconnor/stoa.git"
+  }
+}

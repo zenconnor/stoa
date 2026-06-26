@@ -1,0 +1,6 @@
+{
+  "stack": ["next", "supabase-js", "cloudflare-workers"],
+  "conventions": {
+    "workerBaseUrl": { "from": "config.workerUrl", "env": "NEXT_PUBLIC_API_URL" }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "stoa",
+  "description": "Teach Claude to use a project's Stoa files — architecture.md plus the synced Cloudflare/Supabase resource files — so builds follow the declared architecture and bind to real infrastructure with the correct wrangler.toml / supabase-js snippets.",
+  "version": "0.2.0",
+  "author": {
+    "name": "zenconnor"
+  },
+  "homepage": "https://github.com/zenconnor/stoa",
+  "repository": "https://github.com/zenconnor/stoa"
+}

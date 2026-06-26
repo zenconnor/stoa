@@ -1,0 +1,36 @@
+# Node / Next.js
+node_modules/
+web/.next/
+web/out/
+web/next-env.d.ts
+npm-debug.log*
+
+# TypeScript incremental build info (emitted by `tsc --noEmit` in CI)
+*.tsbuildinfo
+
+# Release artifacts (assembled by release/assemble.mjs; never committed)
+dist-npm/
+*.tgz
+
+# CI runner secrets (PAT / registration token) — never commit
+ci/.env
+
+# Cloudflare local session (contains an API token — never commit)
+web/.cf-session.json
+
+# Generated Cloudflare resource exports (account-specific, regenerated on Sync)
+cloudflare-resources.json
+CLOUDFLARE.md
+
+# Supabase local session (contains a personal access token — never commit)
+web/.sb-session.json
+
+# Generated Supabase resource exports (project-specific, regenerated on Sync)
+supabase-resources.json
+SUPABASE.md
+
+# npm pack output
+*.tgz
+
+# OS / editor
+.DS_Store
