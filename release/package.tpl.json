@@ -1,6 +1,9 @@
 {
   "name": "stoa-plugin",
   "description": "Open a localhost GUI to visualize your app's architecture from architecture.md — built for working alongside Claude Code. Optional verification against live Cloudflare and Supabase resources.",
+  "author": "Connor Elkin",
+  "homepage": "https://stoa.dev",
+  "bugs": "https://github.com/zenconnor/stoa/issues",
   "bin": {
     "stoa": "bin/stoa.js"
   },
@@ -25,9 +28,10 @@
     "diagram",
     "cli"
   ],
-  "license": "MIT",
+  "license": "GPL-3.0-only",
   "repository": {
     "type": "git",
-    "url": "https://github.com/zenconnor/stoa.git"
-  }
+    "url": "git+https://github.com/zenconnor/stoa.git"
+  },
+  "publishConfig": { "access": "public"}
 }

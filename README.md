@@ -109,4 +109,4 @@ templates/    ← `stoa init` starter(s)
 and never overwrites it. The local API is same-origin-guarded
 ([web/middleware.ts](web/middleware.ts)) since it can hold provider tokens.
 
-License: MIT.
+License: GPL-3.0.

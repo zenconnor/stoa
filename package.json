@@ -19,7 +19,7 @@
   "engines": {
     "node": ">=18.18"
   },
-  "license": "MIT",
+  "license": "GPL-3.0",
   "repository": {
     "type": "git",
     "url": "https://github.com/zenconnor/stoa.git"
