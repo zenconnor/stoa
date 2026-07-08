@@ -18,7 +18,9 @@
 #   audit       npm audit (prod deps, gate=critical) + npm audit signatures
 #   build       assemble the publishable package (next build → dist-npm/)
 #   smoke       pack dist-npm, install into a clean prefix, boot the CLI, assert 200
-#   e2e         build + smoke            ← exercises the published npm artifact
+#   install     publish to a throwaway registry, `npm install stoa-plugin` from it,
+#               then `stoa init` + boot  ← the real download→install→run user path
+#   e2e         build + smoke + install  ← exercises the published npm artifact
 #   all         check + audit + e2e      ← the full pipeline
 #
 # The tiers map 1:1 to the ephemeral CI containers in ci/docker-compose.yml.
@@ -106,9 +108,16 @@ stage_smoke() {
   bash "$ROOT/scripts/smoke.sh"
 }
 
+stage_install() {
+  # Real user path: publish the built package to a throwaway registry, then
+  # `npm install stoa-plugin` from it + `stoa init` + boot (see install-e2e.sh).
+  bash "$ROOT/scripts/install-e2e.sh"
+}
+
 stage_e2e() {
   stage_build
   stage_smoke
+  stage_install
 }
 
 stage_all() {
@@ -121,10 +130,10 @@ stage_all() {
 main() {
   local stage="${1:-check}"
   case "$stage" in
-    lint|typecheck|unit|integration|audit|check|build|smoke|e2e|all) "stage_$stage" ;;
+    lint|typecheck|unit|integration|audit|check|build|smoke|install|e2e|all) "stage_$stage" ;;
     *)
       echo "ci.sh: unknown stage '$stage'" >&2
-      echo "stages: lint typecheck unit integration audit check build smoke e2e all" >&2
+      echo "stages: lint typecheck unit integration audit check build smoke install e2e all" >&2
       exit 2
       ;;
   esac

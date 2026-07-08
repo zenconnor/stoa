@@ -1,0 +1,22 @@
+# Ephemeral local npm registry for the install-e2e (scripts/install-e2e.sh).
+#
+# `stoa-plugin` is served ONLY from what we publish here (no uplink), so the test
+# downloads the freshly-built LOCAL package via `npm install stoa-plugin` — never
+# the real one on npmjs. Every other package proxies to npmjs (there are none at
+# runtime, but this keeps the registry self-sufficient). Anonymous publish is
+# allowed because the registry is thrown away at the end of the run.
+storage: /tmp/verdaccio-storage
+uplinks:
+  npmjs:
+    url: https://registry.npmjs.org/
+    cache: false
+packages:
+  "stoa-plugin":
+    access: $all
+    publish: $all
+    unpublish: $all
+  "**":
+    access: $all
+    publish: $all
+    proxy: npmjs
+log: { type: stdout, format: pretty, level: warn }

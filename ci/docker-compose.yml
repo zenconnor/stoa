@@ -34,3 +34,22 @@ services:
     init: true
     volumes: ["..:/work"]
     command: bash scripts/ci.sh smoke
+
+  # Throwaway local registry (sidecar) so the install runs on the pure, minimal
+  # image while the registry lives in its own container. Verdaccio has no
+  # Chainguard image; it's a CI-only test dependency, never the shipped runtime.
+  verdaccio:
+    image: verdaccio/verdaccio:6
+    init: true
+    volumes: ["./verdaccio.yaml:/verdaccio/conf/config.yaml:ro"]
+
+  # The real user path in a fresh, no-CVE container: publish the built package to
+  # the sidecar registry, `npm install stoa-plugin` from it, then `stoa init` + boot.
+  install:
+    build: { context: .., dockerfile: ci/Dockerfile }
+    init: true
+    depends_on: [verdaccio]
+    environment:
+      STOA_REGISTRY: "http://verdaccio:4873"
+    volumes: ["..:/work"]
+    command: bash scripts/ci.sh install
