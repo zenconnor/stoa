@@ -9,13 +9,7 @@ import {
   tableInsertSnippet,
   tableSelectSnippet,
 } from "@/lib/supabase/snippets";
-import type {
-  SbAuth,
-  SbBucket,
-  SbEdgeFunction,
-  SbFunction,
-  SbTable,
-} from "@/lib/supabase/types";
+import type { SbAuth, SbBucket, SbEdgeFunction, SbFunction, SbTable } from "@/lib/supabase/types";
 
 export type SbSelection =
   | { kind: "table"; data: SbTable }
@@ -72,7 +66,9 @@ export default function SbResourceDetail({
     <section className="cf-detail">
       <div className="cf-detail-head">
         <div>
-          <span className="cf-detail-kind">{selection.kind === "edge" ? "edge function" : selection.kind}</span>
+          <span className="cf-detail-kind">
+            {selection.kind === "edge" ? "edge function" : selection.kind}
+          </span>
           <h3>{title(selection)}</h3>
         </div>
         <button onClick={onClose} aria-label="Close">

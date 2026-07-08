@@ -4,10 +4,7 @@
 import type { Architecture, ArchEdge, ArchNode } from "../types";
 import type { CfResources } from "./types";
 
-export function resourcesToArchitecture(
-  res: CfResources,
-  accountName: string,
-): Architecture {
+export function resourcesToArchitecture(res: CfResources, accountName: string): Architecture {
   const nodes: ArchNode[] = [];
   const edges: ArchEdge[] = [];
 

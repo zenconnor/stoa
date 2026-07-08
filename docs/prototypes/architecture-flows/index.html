@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Architecture Flows</title>
+<style>
+  /* ————— ToDesktop-style architecture-flows page. Fully data-driven: a manifest
+     (atlases.json) lists one flow-document JSON per repo; everything on screen —
+     zones, components, layout, flows, steps, edge kinds — comes from that JSON. ————— */
+  :root {
+    --bg: #faf8f4;
+    --panel: #ffffff;
+    --ink: #17171a;
+    --muted: #73716c;
+    --line: #dedad2;
+    --line-soft: #eae6de;
+    --accent: #e8553a;          /* active step (ToDesktop orange) */
+    --accent-soft: #fdeeea;
+    --accent-ink: #ffffff;      /* text on accent */
+    --accent-2: #e8553a;        /* title dot / secondary accent */
+    --hover: #f3f0e9;
+    --active-ink: #ffffff;      /* text on the dark active card */
+    --active-muted: #b9b6af;
+    --zone-border: #cfc9bd;
+    --zone-label: #a09b90;
+    --node-shadow: 0 1px 0 rgba(23, 23, 26, 0.08);
+    --node-hover-ring: #eeeae1;
+    --badge-bg: #ffffff;
+    --ink-soft: #3c3a36;        /* step body / blurb text */
+    --code-bg: #211d2e;
+    --code-ink: #efeaff;
+    --chip-bg: #f4f1ea;
+    --card-on-bg: #fffdfb;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    /* edge-kind colors (shared across themes — derived from Stoa's light palette) */
+    --k-https: #2f74e0;
+    --k-auth: #d6457f;
+    --k-sql: #1f9d64;
+    --k-queue: #0e9bbf;
+    --k-storage: #7c4fe0;
+    --k-ai: #b9831a;
+    --k-webhook: #e8553a;
+    --k-internal: #6b7280;
+  }
+
+  /* ——— "Stoa" theme: the warm light yellow + purple scheme from the Stoa GUI
+         (feat/gui-color-update). Selectable via the top-bar pills / ?theme=stoa. ——— */
+  html[data-theme="stoa"] {
+    --bg: #efe6d2;              /* warm cream page */
+    --panel: #fbf7ef;           /* warm off-white card */
+    --ink: #2a2342;             /* deep plum-navy ink */
+    --muted: #6f6786;           /* muted plum-grey */
+    --line: #e4d8bf;            /* warm tan hairline */
+    --line-soft: #ece2cc;
+    --accent: #7c5cf5;          /* purple primary — active step */
+    --accent-soft: #ece6ff;     /* purple tint */
+    --accent-2: #f2c63d;        /* warm yellow — title dot / secondary accent */
+    --hover: #f0e9db;
+    --active-muted: #b9b2cb;
+    --zone-border: #d6c9a8;
+    --zone-label: #a2987f;
+    --node-shadow: 0 1px 0 rgba(42, 35, 66, 0.08);
+    --node-hover-ring: #e6dcc4;
+    --badge-bg: #fbf7ef;
+    --ink-soft: #4d4663;
+    --code-bg: #221a3d;         /* Stoa's dark "terminal" card */
+    --code-ink: #ece6ff;
+    --chip-bg: #f1e9d6;
+    --card-on-bg: #fffdf7;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ——— top bar ——— */
+  .top {
+    display: flex; align-items: center; gap: 14px;
+    padding: 12px 22px 11px;
+    border-bottom: 1px solid var(--line);
+    background: var(--panel);
+    flex: 0 0 auto;
+  }
+  .top h1 { margin: 0; font: 700 19px var(--mono); letter-spacing: -0.3px; }
+  .top h1 .dot { color: var(--accent-2); }
+  .top .sub { color: var(--muted); font: 400 13.5px var(--mono); }
+  .repo-pick { display: flex; gap: 6px; margin-left: 18px; }
+  .repo-pick button {
+    font: 600 12px var(--mono); cursor: pointer;
+    background: var(--panel); color: var(--muted);
+    border: 1.5px solid var(--line); border-radius: 999px; padding: 5px 13px;
+  }
+  .repo-pick button:hover { border-color: var(--ink); color: var(--ink); }
+  .repo-pick button.on { background: var(--ink); border-color: var(--ink); color: var(--active-ink); }
+  .top .hint { margin-left: auto; color: var(--muted); font: 400 12.5px var(--mono); }
+
+  /* ——— 3-column layout ——— */
+  .cols { flex: 1 1 auto; display: flex; min-height: 0; }
+
+  /* sidebar */
+  .side {
+    flex: 0 0 300px; overflow-y: auto;
+    border-right: 1px solid var(--line);
+    background: var(--panel);
+    padding: 18px 14px 30px;
+  }
+  .side .section {
+    font: 600 11px var(--mono); letter-spacing: 2px; color: var(--muted);
+    text-transform: uppercase; margin: 18px 8px 8px;
+  }
+  .side .section:first-child { margin-top: 0; }
+  .flow-btn {
+    display: block; width: 100%; text-align: left; cursor: pointer;
+    background: none; border: 1px solid transparent; border-radius: 8px;
+    padding: 11px 12px; margin-bottom: 4px; color: inherit;
+  }
+  .flow-btn:hover { background: var(--hover); }
+  .flow-btn .t { font: 700 14.5px var(--mono); }
+  .flow-btn .d { color: var(--muted); font-size: 12.5px; line-height: 1.45; margin-top: 3px; }
+  .flow-btn.active { background: var(--ink); border-color: var(--ink); }
+  .flow-btn.active .t { color: var(--active-ink); }
+  .flow-btn.active .d { color: var(--active-muted); }
+
+  /* canvas */
+  .stage { flex: 1 1 auto; min-width: 0; position: relative; overflow: auto; }
+  .canvas-wrap { position: relative; transform-origin: 0 0; }
+  .canvas-wrap svg { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
+  .zone {
+    position: absolute; border: 1.5px dashed var(--zone-border); border-radius: 10px;
+    pointer-events: none;
+  }
+  .zone .zlabel {
+    position: absolute; top: -9px; left: 14px; padding: 0 7px;
+    background: var(--bg);
+    font: 600 10.5px var(--mono); letter-spacing: 2px; color: var(--zone-label);
+  }
+  .node {
+    position: absolute; background: var(--panel);
+    border: 1.5px solid var(--ink); border-radius: 6px;
+    padding: 9px 12px 8px; cursor: pointer;
+    transition: opacity .18s, box-shadow .18s, border-color .18s;
+    box-shadow: var(--node-shadow);
+  }
+  .node .nlabel { font: 700 13.5px var(--mono); line-height: 1.25; }
+  .node .nsub { font: 400 10.5px var(--mono); color: var(--muted); margin-top: 2px; }
+  .node.dim { opacity: .32; }
+  .node.hot { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .node:hover { box-shadow: 0 0 0 3px var(--node-hover-ring); }
+
+  /* edges + badges (SVG) */
+  .edge { fill: none; stroke-width: 1.7; opacity: .9; }
+  .edge.faded { opacity: .22; }
+  .edge.active-step {
+    stroke-width: 2.6;
+    stroke-dasharray: 7 5;
+    animation: march 0.9s linear infinite;
+  }
+  @keyframes march { to { stroke-dashoffset: -12; } }
+  .arrowhead { stroke: none; }
+  .arrowhead.faded { opacity: .22; }
+  .badge { cursor: pointer; pointer-events: auto; }
+  .badge circle { fill: var(--badge-bg); stroke-width: 1.6; }
+  .badge text { font: 700 11px var(--mono); text-anchor: middle; dominant-baseline: central; }
+  .badge.on circle { fill: var(--accent); stroke: var(--accent); }
+  .badge.on text { fill: var(--accent-ink); }
+
+  /* legend */
+  .legend {
+    position: sticky; bottom: 0; left: 0;
+    display: flex; gap: 16px; flex-wrap: wrap; align-items: center;
+    padding: 8px 18px; font: 500 11px var(--mono); color: var(--muted);
+    background: linear-gradient(to top, var(--bg) 75%, transparent);
+    width: max-content;
+  }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+
+  /* right panel */
+  .panel-r {
+    flex: 0 0 430px; overflow-y: auto;
+    border-left: 1px solid var(--line);
+    background: var(--panel);
+    padding: 20px 20px 40px;
+  }
+  .panel-r h2 { margin: 0 0 6px; font: 700 20px var(--mono); letter-spacing: -0.3px; }
+  .panel-r .blurb { color: var(--ink-soft); font-size: 14px; line-height: 1.55; margin: 0 0 14px; }
+  .stepnav { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+  .stepnav button {
+    font: 600 13px var(--mono); cursor: pointer;
+    background: var(--panel); color: var(--ink);
+    border: 1.5px solid var(--line); border-radius: 7px; padding: 7px 14px;
+  }
+  .stepnav button:hover:not(:disabled) { border-color: var(--ink); }
+  .stepnav button:disabled { opacity: .4; cursor: default; }
+  .stepnav .count { margin-left: auto; font: 500 12.5px var(--mono); color: var(--muted); }
+
+  .step-card {
+    border: 1.5px solid var(--line); border-radius: 10px;
+    padding: 13px 15px; margin-bottom: 12px; cursor: pointer;
+    transition: border-color .15s, background .15s, opacity .15s;
+  }
+  .step-card.dimmed { opacity: .55; }
+  .step-card.on {
+    border-color: var(--accent); background: var(--card-on-bg);
+    box-shadow: 0 0 0 3px var(--accent-soft); opacity: 1;
+  }
+  .step-head { display: flex; align-items: center; gap: 9px; }
+  .step-num {
+    flex: 0 0 22px; width: 22px; height: 22px; border-radius: 50%;
+    background: var(--ink); color: #fff;
+    font: 700 11.5px var(--mono); display: flex; align-items: center; justify-content: center;
+  }
+  .step-card.on .step-num { background: var(--accent); }
+  .step-route { font: 700 13.5px var(--mono); }
+  .step-route .arr { color: var(--muted); font-weight: 400; }
+  .step-kind {
+    margin-left: auto; font: 700 10px var(--mono); letter-spacing: 1px;
+    color: #fff; border-radius: 4px; padding: 3px 7px;
+  }
+  .step-title { font-weight: 700; font-size: 14.5px; margin: 9px 0 4px; }
+  .step-body { font-size: 13.5px; line-height: 1.55; color: var(--ink-soft); }
+  .step-code {
+    margin-top: 9px; background: var(--code-bg); color: var(--code-ink);
+    font: 400 11.5px var(--mono); line-height: 1.55;
+    border-radius: 7px; padding: 9px 12px; overflow-x: auto; white-space: pre;
+  }
+  .step-src { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 5px; }
+  .step-src span {
+    font: 500 10.5px var(--mono); color: var(--muted);
+    background: var(--chip-bg); border: 1px solid var(--line-soft);
+    border-radius: 4px; padding: 2px 7px;
+  }
+  .empty { color: var(--muted); font: 400 14px var(--mono); padding: 40px 10px; text-align: center; }
+</style>
+<script>
+  // Apply the saved/requested color scheme before first paint (no flash).
+  // ?theme=stoa|paper wins over localStorage; only "stoa" activates the override set.
+  (function () {
+    try {
+      var q = new URLSearchParams(location.search).get("theme");
+      var t = q || localStorage.getItem("atlas-theme");
+      if (t === "stoa") document.documentElement.dataset.theme = "stoa";
+      if (q === "stoa" || q === "paper") localStorage.setItem("atlas-theme", q);
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+  <div class="top">
+    <h1><span id="appName">Architecture Flows</span></h1>
+    <span class="sub" id="appSub">how data moves between components</span>
+    <div class="repo-pick" id="repoPick"></div>
+    <div class="repo-pick" id="themePick" title="Color scheme"></div>
+    <span class="hint">&larr; &rarr; step through &nbsp;·&nbsp; click any node, edge, or step</span>
+  </div>
+
+  <div class="cols">
+    <aside class="side" id="side"></aside>
+
+    <main class="stage" id="stage">
+      <div class="canvas-wrap" id="canvas">
+        <svg id="wires"></svg>
+      </div>
+      <div class="legend" id="legend"></div>
+    </main>
+
+    <aside class="panel-r" id="panel"></aside>
+  </div>
+
+<script>
+(async function () {
+  "use strict";
+
+  const KIND_COLOR = {
+    HTTPS: cssVar("--k-https"), AUTH: cssVar("--k-auth"), SQL: cssVar("--k-sql"),
+    QUEUE: cssVar("--k-queue"), STORAGE: cssVar("--k-storage"), AI: cssVar("--k-ai"),
+    WEBHOOK: cssVar("--k-webhook"), INTERNAL: cssVar("--k-internal"),
+  };
+  function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+
+  const canvas = document.getElementById("canvas");
+  const wires = document.getElementById("wires");
+  const side = document.getElementById("side");
+  const stage = document.getElementById("stage");
+
+  // ——— manifest + repo picker ———
+  let MANIFEST;
+  try {
+    MANIFEST = await (await fetch("./atlases.json")).json();
+  } catch (e) {
+    document.getElementById("panel").innerHTML =
+      '<div class="empty">Could not load atlases.json.<br/>Serve this folder over HTTP<br/>(e.g. <b>python3 -m http.server</b>).</div>';
+    return;
+  }
+  const pick = document.getElementById("repoPick");
+  for (const a of MANIFEST.atlases) {
+    const b = el("button");
+    b.id = "repo-" + a.id;
+    b.textContent = a.label;
+    b.addEventListener("click", () => loadAtlas(a.id, true));
+    pick.appendChild(b);
+  }
+
+  // ——— per-atlas state ———
+  let DATA = null, comps = new Map(), CANVAS_W = 0, CANVAS_H = 0;
+  let flow = null, stepIdx = 0;
+
+  // ——— color-scheme picker (Paper = original; Stoa = warm yellow/purple) ———
+  const THEMES = [
+    { id: "paper", label: "Paper" },
+    { id: "stoa", label: "Stoa" },
+  ];
+  const themePick = document.getElementById("themePick");
+  for (const t of THEMES) {
+    const b = el("button");
+    b.id = "theme-" + t.id;
+    b.textContent = t.label;
+    b.addEventListener("click", () => setTheme(t.id));
+    themePick.appendChild(b);
+  }
+  function setTheme(id) {
+    if (id === "stoa") document.documentElement.dataset.theme = "stoa";
+    else delete document.documentElement.dataset.theme;
+    try { localStorage.setItem("atlas-theme", id); } catch (e) {}
+    document.querySelectorAll("#themePick button").forEach((b) => b.classList.toggle("on", b.id === "theme-" + id));
+    if (flow) renderWires(); // active-edge stroke is read from --accent at draw time
+  }
+  setTheme(document.documentElement.dataset.theme === "stoa" ? "stoa" : "paper");
+
+  async function loadAtlas(id, pushUrl) {
+    const a = MANIFEST.atlases.find((x) => x.id === id) ?? MANIFEST.atlases[0];
+    try {
+      DATA = await (await fetch("./" + a.file)).json();
+    } catch (e) {
+      document.getElementById("panel").innerHTML =
+        `<div class="empty">Could not load ${esc(a.file)}.</div>`;
+      return;
+    }
+    document.querySelectorAll("#repoPick button").forEach((b) => b.classList.toggle("on", b.id === "repo-" + a.id));
+    if (pushUrl) history.replaceState(null, "", "?repo=" + a.id);
+    document.getElementById("appName").innerHTML = `${esc(DATA.app)} <span class="dot">·</span> Architecture Flows`;
+    document.getElementById("appSub").textContent = DATA.subtitle || "how data moves between components";
+    document.title = DATA.app + " · Architecture Flows";
+    buildAtlas();
+  }
+
+  function buildAtlas() {
+    flow = null; stepIdx = 0;
+    comps = new Map(DATA.components.map((c) => [c.id, c]));
+    CANVAS_W = DATA.canvas?.w ?? 1460;
+    CANVAS_H = DATA.canvas?.h ?? 820;
+
+    // reset canvas: keep only the SVG layer
+    [...canvas.querySelectorAll(".zone, .node")].forEach((n) => n.remove());
+    wires.innerHTML = "";
+    canvas.style.width = CANVAS_W + "px";
+    canvas.style.height = CANVAS_H + "px";
+    wires.setAttribute("viewBox", `0 0 ${CANVAS_W} ${CANVAS_H}`);
+    wires.setAttribute("width", CANVAS_W);
+    wires.setAttribute("height", CANVAS_H);
+
+    for (const z of DATA.zones) {
+      const d = el("div", "zone");
+      Object.assign(d.style, { left: z.x + "px", top: z.y + "px", width: z.w + "px", height: z.h + "px" });
+      d.innerHTML = `<span class="zlabel">${esc(z.label)}</span>`;
+      canvas.appendChild(d);
+    }
+    for (const c of DATA.components) {
+      const d = el("div", "node");
+      d.id = "node-" + c.id;
+      Object.assign(d.style, { left: c.x + "px", top: c.y + "px", width: c.w + "px" });
+      d.innerHTML = `<div class="nlabel">${esc(c.label)}</div><div class="nsub">${esc(c.sub)}</div>`;
+      d.addEventListener("click", () => onNodeClick(c.id));
+      canvas.appendChild(d);
+    }
+    for (const c of DATA.components) c.h = document.getElementById("node-" + c.id).offsetHeight;
+
+    document.getElementById("legend").innerHTML = Object.entries(KIND_COLOR)
+      .map(([k, col]) => `<span><i style="background:${col}"></i>${k}</span>`).join("");
+
+    side.innerHTML = "";
+    const sections = [...new Set(DATA.flows.map((f) => f.section || "FLOWS"))];
+    for (const s of sections) {
+      side.appendChild(Object.assign(el("div", "section"), { textContent: s }));
+      for (const f of DATA.flows.filter((x) => (x.section || "FLOWS") === s)) {
+        const b = el("button", "flow-btn");
+        b.id = "fbtn-" + f.id;
+        b.innerHTML = `<div class="t">${esc(f.title)}</div><div class="d">${esc(f.blurb)}</div>`;
+        b.addEventListener("click", () => selectFlow(f.id));
+        side.appendChild(b);
+      }
+    }
+
+    rescale();
+    if (DATA.flows.length) selectFlow(DATA.flows[0].id);
+  }
+
+  function rescale() {
+    if (!CANVAS_W) return;
+    const scale = Math.min(1, (stage.clientWidth - 24) / CANVAS_W);
+    canvas.style.transform = `scale(${scale})`;
+    canvas.style.marginBottom = -(CANVAS_H * (1 - scale)) + "px";
+  }
+  window.addEventListener("resize", rescale);
+
+  function selectFlow(id, step = 0) {
+    flow = DATA.flows.find((f) => f.id === id);
+    stepIdx = step;
+    document.querySelectorAll(".flow-btn").forEach((b) => b.classList.toggle("active", b.id === "fbtn-" + id));
+    renderWires(); renderPanel();
+  }
+  function setStep(i) {
+    stepIdx = Math.max(0, Math.min(flow.steps.length - 1, i));
+    renderWires(); renderPanelActive();
+  }
+
+  // — edge routing: orthogonal elbows between node borders, parallel-lane offsets —
+  function anchor(c, side, lane) {
+    const off = lane * 14;
+    if (side === "R") return [c.x + c.w, c.y + c.h / 2 + off];
+    if (side === "L") return [c.x, c.y + c.h / 2 + off];
+    if (side === "T") return [c.x + c.w / 2 + off, c.y];
+    return [c.x + c.w / 2 + off, c.y + c.h]; // B
+  }
+  // Snap a corridor waypoint onto the nearest edge of a component box, keeping
+  // the connecting segment orthogonal. Explicit routes in the JSON list only the
+  // corridor waypoints; endpoints attach to whatever the boxes measure at runtime.
+  function snapToBox(p, c) {
+    const inX = p[0] >= c.x && p[0] <= c.x + c.w;
+    const inY = p[1] >= c.y && p[1] <= c.y + c.h;
+    if (inX && !inY) return [p[0], p[1] > c.y + c.h / 2 ? c.y + c.h : c.y];
+    if (inY && !inX) return [p[0] > c.x + c.w / 2 ? c.x + c.w : c.x, p[1]];
+    return [p[0] > c.x + c.w / 2 ? c.x + c.w : c.x, Math.max(c.y + 8, Math.min(c.y + c.h - 8, p[1]))];
+  }
+  function routeStep(step, lane) {
+    const a = comps.get(step.from), b = comps.get(step.to);
+    if (!a || !b) return null;
+    if (step.route) { // explicit corridor waypoints from JSON (+ lane shift for duplicates)
+      const pts = step.route.map((p) => [p[0] + lane * 10, p[1] + lane * 10]);
+      const s = snapToBox(pts[0], a), t = snapToBox(pts[pts.length - 1], b);
+      const out = [...pts];
+      if (s[0] !== pts[0][0] || s[1] !== pts[0][1]) out.unshift(s);
+      if (t[0] !== pts[pts.length - 1][0] || t[1] !== pts[pts.length - 1][1]) out.push(t);
+      return out;
+    }
+    if (a === b) { // self-loop (lane-offset so repeated self-steps nest)
+      const x = a.x + a.w, y = a.y + a.h / 2 + lane * 6;
+      const r = 34 + lane * 14;
+      return [[x, y - 10 - lane * 8], [x + r, y - 10 - lane * 8], [x + r, y + 14 + lane * 8], [x, y + 14 + lane * 8]];
+    }
+    const acx = a.x + a.w / 2, bcx = b.x + b.w / 2;
+    const acy = a.y + a.h / 2, bcy = b.y + b.h / 2;
+    const dx = bcx - acx, dy = bcy - acy;
+    if (Math.abs(dx) >= Math.abs(dy)) { // horizontal-dominant: leave side, elbow at midX
+      const [sx, sy] = anchor(a, dx > 0 ? "R" : "L", lane);
+      const [tx, ty] = anchor(b, dx > 0 ? "L" : "R", lane);
+      const midX = (sx + tx) / 2 + lane * 16;
+      return [[sx, sy], [midX, sy], [midX, ty], [tx, ty]];
+    } else { // vertical-dominant
+      const [sx, sy] = anchor(a, dy > 0 ? "B" : "T", lane);
+      const [tx, ty] = anchor(b, dy > 0 ? "T" : "B", lane);
+      const midY = (sy + ty) / 2 + lane * 16;
+      return [[sx, sy], [sx, midY], [tx, midY], [tx, ty]];
+    }
+  }
+  const d = (pts) => "M" + pts.map((p) => p.join(",")).join(" L");
+  function arrowAt(pts, color, cls) {
+    const [x2, y2] = pts[pts.length - 1], [x1, y1] = pts[pts.length - 2];
+    const ang = Math.atan2(y2 - y1, x2 - x1), s = 7;
+    const p = (t) => [x2 - s * Math.cos(ang - t), y2 - s * Math.sin(ang - t)].join(",");
+    return svgEl("path", { d: `M${x2},${y2} L${p(0.45)} L${p(-0.45)} Z`, fill: color, class: "arrowhead " + cls });
+  }
+  function midpoint(pts) { // walk to half of total length
+    let L = 0; const seg = [];
+    for (let i = 1; i < pts.length; i++) {
+      const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+      seg.push(l); L += l;
+    }
+    let t = L / 2;
+    for (let i = 1; i < pts.length; i++) {
+      if (t <= seg[i - 1]) {
+        const f = seg[i - 1] ? t / seg[i - 1] : 0;
+        return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * f, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * f];
+      }
+      t -= seg[i - 1];
+    }
+    return pts[Math.floor(pts.length / 2)];
+  }
+
+  function renderWires() {
+    wires.innerHTML = "";
+    document.querySelectorAll(".node").forEach((n) => n.classList.remove("dim", "hot"));
+    if (!flow) return;
+
+    const involved = new Set();
+    flow.steps.forEach((s) => { involved.add(s.from); involved.add(s.to); });
+    document.querySelectorAll(".node").forEach((n) => {
+      const id = n.id.slice(5);
+      if (!involved.has(id)) n.classList.add("dim");
+    });
+    const act = flow.steps[stepIdx];
+    if (act) {
+      document.getElementById("node-" + act.from)?.classList.add("hot");
+      document.getElementById("node-" + act.to)?.classList.add("hot");
+    }
+
+    // parallel-lane bookkeeping per unordered node pair
+    const laneCount = {};
+    flow.steps.forEach((s, i) => {
+      const key = [s.from, s.to].sort().join("|");
+      s._lane = (laneCount[key] = (laneCount[key] ?? -1) + 1);
+      s._i = i;
+    });
+
+    // draw non-active first, active last (on top)
+    const order = flow.steps.slice().sort((a, b) => (a._i === stepIdx) - (b._i === stepIdx));
+    for (const s of order) {
+      const pts = routeStep(s, s._lane);
+      if (!pts) continue;
+      const on = s._i === stepIdx;
+      const color = on ? cssVar("--accent") : (KIND_COLOR[s.kind] || "#999");
+      const cls = "edge " + (on ? "active-step" : "faded");
+      const path = svgEl("path", { d: d(pts), stroke: color, class: cls });
+      path.style.pointerEvents = "stroke";
+      path.style.cursor = "pointer";
+      path.addEventListener("click", () => setStep(s._i));
+      wires.appendChild(path);
+      wires.appendChild(arrowAt(pts, color, on ? "" : "faded"));
+
+      const [mx, my] = midpoint(pts);
+      const g = svgEl("g", { class: "badge" + (on ? " on" : "") });
+      const circ = svgEl("circle", { cx: mx, cy: my, r: 10.5, stroke: color });
+      const txt = svgEl("text", { x: mx, y: my, fill: on ? cssVar("--accent-ink") : color });
+      txt.textContent = s._i + 1;
+      g.appendChild(circ); g.appendChild(txt);
+      g.addEventListener("click", () => setStep(s._i));
+      wires.appendChild(g);
+    }
+  }
+
+  // ——— right panel ———
+  function renderPanel() {
+    const p = document.getElementById("panel");
+    if (!flow) { p.innerHTML = '<div class="empty">Select a flow on the left.</div>'; return; }
+    p.innerHTML = `
+      <h2>${esc(flow.title)}</h2>
+      <p class="blurb">${esc(flow.blurb)}</p>
+      <div class="stepnav">
+        <button id="prev">&larr; prev</button>
+        <button id="next">next &rarr;</button>
+        <span class="count" id="count"></span>
+      </div>
+      <div id="steps"></div>`;
+    p.querySelector("#prev").addEventListener("click", () => setStep(stepIdx - 1));
+    p.querySelector("#next").addEventListener("click", () => setStep(stepIdx + 1));
+    const box = p.querySelector("#steps");
+    flow.steps.forEach((s, i) => {
+      const from = comps.get(s.from)?.label ?? s.from;
+      const to = comps.get(s.to)?.label ?? s.to;
+      const card = el("div", "step-card");
+      card.id = "card-" + i;
+      card.innerHTML = `
+        <div class="step-head">
+          <div class="step-num">${i + 1}</div>
+          <div class="step-route">${esc(from)} <span class="arr">&rarr;</span> ${esc(to)}</div>
+          <span class="step-kind" style="background:${KIND_COLOR[s.kind] || "#999"}">${esc(s.kind)}</span>
+        </div>
+        <div class="step-title">${esc(s.title)}</div>
+        <div class="step-body">${esc(s.body)}</div>
+        ${s.code ? `<div class="step-code">${esc(s.code)}</div>` : ""}
+        ${s.sources?.length ? `<div class="step-src">${s.sources.map((x) => `<span>${esc(x)}</span>`).join("")}</div>` : ""}`;
+      card.addEventListener("click", () => setStep(i));
+      box.appendChild(card);
+    });
+    renderPanelActive();
+  }
+  function renderPanelActive() {
+    if (!flow) return;
+    document.getElementById("count").textContent = `step ${stepIdx + 1} / ${flow.steps.length}`;
+    document.getElementById("prev").disabled = stepIdx === 0;
+    document.getElementById("next").disabled = stepIdx === flow.steps.length - 1;
+    flow.steps.forEach((_, i) => {
+      const c = document.getElementById("card-" + i);
+      c.classList.toggle("on", i === stepIdx);
+      c.classList.toggle("dimmed", i !== stepIdx);
+    });
+    document.getElementById("card-" + stepIdx)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+
+  function onNodeClick(id) {
+    if (!flow) return;
+    const i = flow.steps.findIndex((s) => s.from === id || s.to === id);
+    if (i >= 0) setStep(i);
+  }
+
+  window.addEventListener("keydown", (e) => {
+    if (!flow) return;
+    if (e.key === "ArrowRight") { setStep(stepIdx + 1); e.preventDefault(); }
+    if (e.key === "ArrowLeft") { setStep(stepIdx - 1); e.preventDefault(); }
+  });
+
+  // helpers
+  function el(tag, cls) { const n = document.createElement(tag); if (cls) n.className = cls; return n; }
+  function svgEl(tag, attrs) {
+    const n = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    return n;
+  }
+  function esc(s) { return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+
+  const want = new URLSearchParams(location.search).get("repo");
+  await loadAtlas(want ?? MANIFEST.atlases[0]?.id, false);
+})();
+</script>
+</body>
+</html>

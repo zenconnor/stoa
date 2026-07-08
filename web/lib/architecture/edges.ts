@@ -69,20 +69,26 @@ export function verifyEdges(
     // --- synced provider bindings (no code needed) ---
     else if (from.type === "worker" && to.type === "queue") {
       const q = queues.find((x) => lower(x.name) === lower(to.id));
-      if (q) status = arr(q.producerWorkers).map(lower).includes(lower(from.id)) ? "confirmed" : "drift";
+      if (q)
+        status = arr(q.producerWorkers).map(lower).includes(lower(from.id)) ? "confirmed" : "drift";
       else status = cfJson ? "drift" : "unresolved";
     } else if (from.type === "queue" && to.type === "worker") {
       const q = queues.find((x) => lower(x.name) === lower(from.id));
-      if (q) status = arr(q.consumerWorkers).map(lower).includes(lower(to.id)) ? "confirmed" : "drift";
+      if (q)
+        status = arr(q.consumerWorkers).map(lower).includes(lower(to.id)) ? "confirmed" : "drift";
       else status = cfJson ? "drift" : "unresolved";
     } else if (from.type === "worker" && to.type === "storage") {
       const w = cfWorkers.find((x) => lower(x.name) === lower(from.id));
-      const bound = w && arr(w.bindings).some(
-        (b) => b.type === "r2_bucket" && lower(b.target ?? b.name ?? "") === lower(to.id),
-      );
+      const bound =
+        w &&
+        arr(w.bindings).some(
+          (b) => b.type === "r2_bucket" && lower(b.target ?? b.name ?? "") === lower(to.id),
+        );
       status = bound ? "confirmed" : cfJson ? "drift" : "unresolved";
     } else if (from.type === "table" && to.type === "table") {
-      const has = fks.some((f) => lower(f.fromTable) === lower(from.id) && lower(f.toTable) === lower(to.id));
+      const has = fks.some(
+        (f) => lower(f.fromTable) === lower(from.id) && lower(f.toTable) === lower(to.id),
+      );
       status = has ? "confirmed" : sbJson ? "drift" : "unresolved";
     }
 

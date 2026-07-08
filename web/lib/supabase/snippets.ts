@@ -21,7 +21,10 @@ export function clientInitSnippet(p: SbProjectInfo): string {
 }
 
 export function tableSelectSnippet(t: SbTable): string {
-  const cols = t.columns.slice(0, 4).map((c) => c.name).join(", ");
+  const cols = t.columns
+    .slice(0, 4)
+    .map((c) => c.name)
+    .join(", ");
   return `const { data, error } = await supabase\n  .from("${t.name}")\n  .select("${cols || "*"}");`;
 }
 

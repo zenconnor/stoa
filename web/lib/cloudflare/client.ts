@@ -163,9 +163,10 @@ function bindingTarget(b: Record<string, unknown>): string | undefined {
 }
 
 async function listWorkers(token: string, accountId: string): Promise<CfWorker[]> {
-  const result = await cfFetch<
-    { id: string; modified_on?: string; usage_model?: string }[]
-  >(token, `/accounts/${accountId}/workers/scripts`);
+  const result = await cfFetch<{ id: string; modified_on?: string; usage_model?: string }[]>(
+    token,
+    `/accounts/${accountId}/workers/scripts`,
+  );
   return result.map((w) => ({
     name: w.id,
     modifiedOn: w.modified_on,
@@ -212,8 +213,7 @@ async function enrichWorker(
       target: bindingTarget(b),
     }));
 
-    const url =
-      sub.enabled && subdomain ? `https://${worker.name}.${subdomain}.workers.dev` : null;
+    const url = sub.enabled && subdomain ? `https://${worker.name}.${subdomain}.workers.dev` : null;
 
     return {
       ...worker,

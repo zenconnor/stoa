@@ -17,7 +17,11 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   const creds = await getCredentials();
   if (!creds) {
-    return NextResponse.json({ connected: false, source: null, project: null } satisfies SbConnection);
+    return NextResponse.json({
+      connected: false,
+      source: null,
+      project: null,
+    } satisfies SbConnection);
   }
 
   // Token present but no project chosen yet (e.g. env/CLI without `supabase link`).
@@ -34,9 +38,9 @@ export async function GET() {
   const url = creds.url ?? projectUrl(creds.projectRef);
   let anonKey = creds.anonKey;
   if (!anonKey) {
-    const keys = await getApiKeys(creds.token, creds.projectRef).catch(
-      () => ({ anon: undefined as string | undefined }),
-    );
+    const keys = await getApiKeys(creds.token, creds.projectRef).catch(() => ({
+      anon: undefined as string | undefined,
+    }));
     anonKey = keys.anon;
   }
 
@@ -51,5 +55,9 @@ export async function GET() {
 
 export async function DELETE() {
   await clearSession();
-  return NextResponse.json({ connected: false, source: null, project: null } satisfies SbConnection);
+  return NextResponse.json({
+    connected: false,
+    source: null,
+    project: null,
+  } satisfies SbConnection);
 }

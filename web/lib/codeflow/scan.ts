@@ -12,8 +12,17 @@ import { detectStack, readEnvValues, readStoaConfig } from "./config";
 import type { CodeFlowResult, DetectedEdge, StoaConfig } from "./types";
 
 const SKIP_DIRS = new Set([
-  "node_modules", ".next", ".git", "dist", "dist-npm", "build", "out",
-  "coverage", ".turbo", ".vercel", ".wrangler",
+  "node_modules",
+  ".next",
+  ".git",
+  "dist",
+  "dist-npm",
+  "build",
+  "out",
+  "coverage",
+  ".turbo",
+  ".vercel",
+  ".wrangler",
 ]);
 const EXT = new Set([".ts", ".tsx", ".js", ".jsx", ".mjs"]);
 const MAX_FILES = 3000;
@@ -63,7 +72,7 @@ function makeWorkerMatcher(workers: { name: string; url?: string | null }[]) {
   }
   return (value: string): string | null => {
     const h = host(value);
-    return h ? byHost.get(h) ?? null : null;
+    return h ? (byHost.get(h) ?? null) : null;
   };
 }
 
@@ -128,7 +137,8 @@ export function scanCodeFlows(
   const warnings: string[] = [];
 
   const runSupabase = stack.includes("supabase-js");
-  const runFetch = stack.includes("next") || stack.includes("react") || !!config.conventions?.workerBaseUrl;
+  const runFetch =
+    stack.includes("next") || stack.includes("react") || !!config.conventions?.workerBaseUrl;
   if (runSupabase) detectorsRun.push("supabase-js-data-access");
   if (runFetch) detectorsRun.push("fetch-env-worker-url");
 
@@ -151,16 +161,48 @@ export function scanCodeFlows(
     // supabase-js-data-access: only on files that touch a supabase client.
     if (runSupabase && /supabase/i.test(content)) {
       for (const m of content.matchAll(RE_FROM)) {
-        add(detected, { fromType: "frontend", toType: "table", toId: m[1], confidence: "high", resolved: true, via: `supabase.from('${m[1]}')`, file: rel });
+        add(detected, {
+          fromType: "frontend",
+          toType: "table",
+          toId: m[1],
+          confidence: "high",
+          resolved: true,
+          via: `supabase.from('${m[1]}')`,
+          file: rel,
+        });
       }
       for (const m of content.matchAll(RE_RPC)) {
-        add(detected, { fromType: "frontend", toType: "rpc", toId: m[1], confidence: "high", resolved: true, via: `supabase.rpc('${m[1]}')`, file: rel });
+        add(detected, {
+          fromType: "frontend",
+          toType: "rpc",
+          toId: m[1],
+          confidence: "high",
+          resolved: true,
+          via: `supabase.rpc('${m[1]}')`,
+          file: rel,
+        });
       }
       for (const m of content.matchAll(RE_STORAGE)) {
-        add(detected, { fromType: "frontend", toType: "sb_storage", toId: m[1], confidence: "high", resolved: true, via: `supabase.storage.from('${m[1]}')`, file: rel });
+        add(detected, {
+          fromType: "frontend",
+          toType: "sb_storage",
+          toId: m[1],
+          confidence: "high",
+          resolved: true,
+          via: `supabase.storage.from('${m[1]}')`,
+          file: rel,
+        });
       }
       if (/\.auth\./.test(content)) {
-        add(detected, { fromType: "frontend", toType: "auth", toId: "", confidence: "high", resolved: true, via: "supabase.auth", file: rel });
+        add(detected, {
+          fromType: "frontend",
+          toType: "auth",
+          toId: "",
+          confidence: "high",
+          resolved: true,
+          via: "supabase.auth",
+          file: rel,
+        });
       }
     }
 
@@ -171,10 +213,26 @@ export function scanCodeFlows(
         if (base === "fetch" || base.startsWith("http")) continue;
         const { workerId } = resolveWorker(base, content, config, envValues, matchWorker);
         if (workerId) {
-          add(detected, { fromType: "frontend", toType: "worker", toId: workerId, confidence: "medium", resolved: true, via: `fetch(${base})`, file: rel });
+          add(detected, {
+            fromType: "frontend",
+            toType: "worker",
+            toId: workerId,
+            confidence: "medium",
+            resolved: true,
+            via: `fetch(${base})`,
+            file: rel,
+          });
         } else if (/url|api/i.test(base)) {
           // Looks like a worker/API call but we couldn't pin it — unresolved.
-          add(detected, { fromType: "frontend", toType: "worker", toId: "", confidence: "low", resolved: false, via: `fetch(${base})`, file: rel });
+          add(detected, {
+            fromType: "frontend",
+            toType: "worker",
+            toId: "",
+            confidence: "low",
+            resolved: false,
+            via: `fetch(${base})`,
+            file: rel,
+          });
         }
       }
     }

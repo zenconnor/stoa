@@ -42,9 +42,7 @@ export function sampleResources(): SbResources {
       { fromTable: "projects", fromColumn: "owner_id", toTable: "users", toColumn: "id" },
       { fromTable: "tasks", fromColumn: "project_id", toTable: "projects", toColumn: "id" },
     ],
-    functions: [
-      { name: "task_count_for_project", args: "p_project_id uuid", returns: "integer" },
-    ],
+    functions: [{ name: "task_count_for_project", args: "p_project_id uuid", returns: "integer" }],
     edgeFunctions: [
       {
         slug: "send-invite",

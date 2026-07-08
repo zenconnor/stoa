@@ -16,7 +16,10 @@ describe("resource → graph mapping", () => {
     expect(tiers.has("queue")).toBe(true);
     expect(tiers.has("storage")).toBe(true);
     expect(
-      a.edges.some((e) => e.from === "worker:api-gateway" && e.to === "queue:image-jobs" && e.label === "produce"),
+      a.edges.some(
+        (e) =>
+          e.from === "worker:api-gateway" && e.to === "queue:image-jobs" && e.label === "produce",
+      ),
     ).toBe(true);
   });
 
@@ -30,7 +33,9 @@ describe("resource → graph mapping", () => {
 
 describe("verify — node status against the system graph", () => {
   it("marks declared nodes verified when present and drift when missing", () => {
-    const intended = parseBlueprint("```stoa\nfrontend:web\nweb -> worker:api\nweb -> worker:ghost\n```");
+    const intended = parseBlueprint(
+      "```stoa\nfrontend:web\nweb -> worker:api\nweb -> worker:ghost\n```",
+    );
     const sources: Sources = {
       code: { hasClient: true },
       cf: { workers: new Set(["api"]), queues: new Set(), buckets: new Set() },

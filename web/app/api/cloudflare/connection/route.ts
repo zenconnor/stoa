@@ -26,5 +26,9 @@ export async function GET() {
 
 export async function DELETE() {
   await clearSession();
-  return NextResponse.json({ connected: false, source: null, account: null } satisfies CfConnection);
+  return NextResponse.json({
+    connected: false,
+    source: null,
+    account: null,
+  } satisfies CfConnection);
 }

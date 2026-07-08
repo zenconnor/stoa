@@ -238,17 +238,16 @@ async function introspectSchema(token: string, ref: string): Promise<IntrospectR
   // The query endpoint returns an array of row objects: [{ schema: {...} }].
   const arr = Array.isArray(rows) ? rows : (rows as { result?: unknown[] })?.result;
   const first = (arr as { schema?: IntrospectResult }[] | undefined)?.[0];
-  return (
-    first?.schema ?? { tables: [], foreignKeys: [], functions: [] }
-  );
+  return first?.schema ?? { tables: [], foreignKeys: [], functions: [] };
 }
 
 // ---- Edge functions, storage, auth ----------------------------------------
 
 async function listEdgeFunctions(token: string, ref: string): Promise<SbEdgeFunction[]> {
-  const result = await sbFetch<
-    { slug: string; name: string; status?: string; version?: number }[]
-  >(token, `/projects/${ref}/functions`);
+  const result = await sbFetch<{ slug: string; name: string; status?: string; version?: number }[]>(
+    token,
+    `/projects/${ref}/functions`,
+  );
   return result.map((f) => ({
     slug: f.slug,
     name: f.name || f.slug,
@@ -258,19 +257,18 @@ async function listEdgeFunctions(token: string, ref: string): Promise<SbEdgeFunc
   }));
 }
 
-async function listBuckets(
-  token: string,
-  ref: string,
-  serviceRole?: string,
-): Promise<SbBucket[]> {
+async function listBuckets(token: string, ref: string, serviceRole?: string): Promise<SbBucket[]> {
   // Prefer the Management API; fall back to the Storage REST API with the
   // service_role key if the management route isn't available.
   try {
-    const result = await sbFetch<{ id?: string; name: string; public?: boolean; created_at?: string }[]>(
-      token,
-      `/projects/${ref}/storage/buckets`,
-    );
-    return result.map((b) => ({ name: b.name ?? b.id ?? "", public: !!b.public, createdAt: b.created_at }));
+    const result = await sbFetch<
+      { id?: string; name: string; public?: boolean; created_at?: string }[]
+    >(token, `/projects/${ref}/storage/buckets`);
+    return result.map((b) => ({
+      name: b.name ?? b.id ?? "",
+      public: !!b.public,
+      createdAt: b.created_at,
+    }));
   } catch (mgmtErr) {
     if (!serviceRole) throw mgmtErr;
     const res = await fetch(`${projectUrl(ref)}/storage/v1/bucket`, {
@@ -339,12 +337,14 @@ export async function getResources(
   }
 
   return {
-    tables: schema.tables.map((t): SbTable => ({
-      name: t.name,
-      schema: "public",
-      rls: t.rls,
-      columns: t.columns,
-    })),
+    tables: schema.tables.map(
+      (t): SbTable => ({
+        name: t.name,
+        schema: "public",
+        rls: t.rls,
+        columns: t.columns,
+      }),
+    ),
     foreignKeys: schema.foreignKeys,
     functions: schema.functions,
     edgeFunctions,

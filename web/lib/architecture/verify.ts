@@ -77,7 +77,9 @@ export interface Sources {
 }
 
 const lowerSet = (arr: unknown[], key: string) =>
-  new Set(arr.map((x) => String((x as Record<string, unknown>)[key] ?? "").toLowerCase()).filter(Boolean));
+  new Set(
+    arr.map((x) => String((x as Record<string, unknown>)[key] ?? "").toLowerCase()).filter(Boolean),
+  );
 
 // Works for both the resource *export* JSON and the live resource objects —
 // they share the same field names (workers[].name, tables[].name, etc.).
@@ -101,14 +103,31 @@ export function normalizeSb(obj: any): Sources["sb"] {
 // Blueprint's `frontend` node. We only confirm "is there a frontend here?";
 // richer code scanning (services/functions) is on the roadmap.
 const FRONTEND_DEPS = [
-  "next", "react", "react-dom", "vue", "svelte", "@sveltejs/kit", "vite",
-  "astro", "nuxt", "solid-js", "preact", "@angular/core", "@remix-run/react",
+  "next",
+  "react",
+  "react-dom",
+  "vue",
+  "svelte",
+  "@sveltejs/kit",
+  "vite",
+  "astro",
+  "nuxt",
+  "solid-js",
+  "preact",
+  "@angular/core",
+  "@remix-run/react",
   "gatsby",
 ];
 const FRONTEND_CONFIGS = [
-  "next.config.js", "next.config.mjs", "next.config.ts",
-  "vite.config.js", "vite.config.ts", "svelte.config.js",
-  "astro.config.mjs", "nuxt.config.ts", "remix.config.js",
+  "next.config.js",
+  "next.config.mjs",
+  "next.config.ts",
+  "vite.config.js",
+  "vite.config.ts",
+  "svelte.config.js",
+  "astro.config.mjs",
+  "nuxt.config.ts",
+  "remix.config.js",
 ];
 
 export function detectFrontend(dir: string): boolean {
@@ -174,7 +193,11 @@ function checkNode(
   const lid = id.toLowerCase();
   const drift = (provider: string): { status: NodeStatus; issue: Issue } => ({
     status: "drift",
-    issue: { severity: "drift", node: id, message: `Declared ${type} "${id}" is not present in ${provider}.` },
+    issue: {
+      severity: "drift",
+      node: id,
+      message: `Declared ${type} "${id}" is not present in ${provider}.`,
+    },
   });
 
   switch (type) {

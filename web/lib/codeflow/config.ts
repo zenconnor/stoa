@@ -56,7 +56,10 @@ export function readEnvValues(dir: string): Map<string, string> {
         const eq = line.indexOf("=");
         if (eq === -1) continue;
         const key = line.slice(0, eq).trim();
-        let val = line.slice(eq + 1).trim().replace(/^["']|["']$/g, "");
+        let val = line
+          .slice(eq + 1)
+          .trim()
+          .replace(/^["']|["']$/g, "");
         if (key && val && !out.has(key)) out.set(key, val);
       }
     } catch {

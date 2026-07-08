@@ -23,17 +23,17 @@ import type { Architecture, Tier } from "@/lib/types";
 
 // ---- Visual constants ---------------------------------------------------
 
-const NODE_W = 196;
-const NODE_H = 76;
+const NODE_W = 248;
+const NODE_H = 104;
 const CANVAS_H = 640; // fixed canvas height in px
 const MONO = "ui-monospace, SFMono-Regular, Menlo, monospace";
 
 // ---- Custom node: a labeled schematic block -----------------------------
 
 function TierNode({ data }: NodeProps) {
-  const tier  = data.tier  as Tier;
+  const tier = data.tier as Tier;
   const label = data.label as string;
-  const tech  = data.tech  as string;
+  const tech = data.tech as string;
   const status = data.status as "verified" | "drift" | "unknown" | undefined;
   const s = TIER_STYLE[tier];
   const st = status ? STATUS_STYLE[status] : null;
@@ -52,8 +52,8 @@ function TierNode({ data }: NodeProps) {
     background: edgeColor,
     border: "none",
     borderRadius: 0,
-    width: 9,
-    height: 11,
+    width: 11,
+    height: 14,
   };
 
   return (
@@ -77,9 +77,9 @@ function TierNode({ data }: NodeProps) {
           style={{
             background: s.header,
             borderBottom: `1px solid ${edgeColor}`,
-            padding: "3px 10px",
+            padding: "4px 12px",
             fontFamily: MONO,
-            fontSize: 9.5,
+            fontSize: 11.5,
             fontWeight: 600,
             letterSpacing: "1.2px",
             color: s.stroke,
@@ -91,7 +91,7 @@ function TierNode({ data }: NodeProps) {
         >
           <span>{s.chip}</span>
           {st && (
-            <span style={{ color: st.stroke, fontSize: 11 }} title={st.label}>
+            <span style={{ color: st.stroke, fontSize: 14 }} title={st.label}>
               {st.glyph}
             </span>
           )}
@@ -107,10 +107,12 @@ function TierNode({ data }: NodeProps) {
             gap: 2,
           }}
         >
-          <strong style={{ fontSize: 14.5, color: SCHEMATIC.nodeTitle, lineHeight: 1.15 }}>
+          <strong style={{ fontSize: 17.5, color: SCHEMATIC.nodeTitle, lineHeight: 1.2 }}>
             {label}
           </strong>
-          <span style={{ fontSize: 10.5, color: SCHEMATIC.nodeTech, fontFamily: MONO }}>{tech}</span>
+          <span style={{ fontSize: 12.5, color: SCHEMATIC.nodeTech, fontFamily: MONO }}>
+            {tech}
+          </span>
         </div>
       </div>
       <Handle type="source" position={Position.Right} style={pin} />
@@ -139,7 +141,7 @@ interface GraphResult {
 function buildGraph(arch: Architecture): GraphResult {
   const g = new dagre.graphlib.Graph();
   g.setDefaultEdgeLabel(() => ({}));
-  g.setGraph({ rankdir: "LR", nodesep: 90, ranksep: 185, marginx: 40, marginy: 32 });
+  g.setGraph({ rankdir: "LR", nodesep: 95, ranksep: 200, marginx: 44, marginy: 36 });
 
   // Foreign-key links (table -> table) are data-model, not request flow. Keep
   // them out of the rank solver so they don't push tables into extra columns —
@@ -188,16 +190,16 @@ function buildGraph(arch: Architecture): GraphResult {
       markerEnd: {
         type: MarkerType.ArrowClosed,
         color: wire,
-        width: fk ? 11 : 16,
-        height: fk ? 11 : 16,
+        width: fk ? 14 : 22,
+        height: fk ? 14 : 22,
       },
       style: {
         stroke: wire,
-        strokeWidth: fk ? 1.25 : 2,
+        strokeWidth: fk ? 2 : 3.5,
         ...(fk ? { opacity: 0.75 } : {}),
-        ...(dashed ? { strokeDasharray: fk ? "4 4" : "6 4" } : {}),
+        ...(dashed ? { strokeDasharray: fk ? "5 5" : "8 5" } : {}),
       },
-      labelStyle: { fill: SCHEMATIC.wireLabel, fontSize: 10.5, fontFamily: MONO },
+      labelStyle: { fill: SCHEMATIC.wireLabel, fontSize: 12.5, fontFamily: MONO },
       labelBgStyle: { fill: SCHEMATIC.labelBg, stroke: SCHEMATIC.labelBorder, strokeWidth: 1 },
       labelBgPadding: [5, 6] as [number, number],
       labelBgBorderRadius: 2,
@@ -216,10 +218,17 @@ function fitViewport(
   graphW: number,
   graphH: number,
 ): Viewport {
-  const zoom = Math.min((containerW / graphW) * 0.9, (containerH / graphH) * 0.9, 1);
+  // Fit the graph, but never shrink below a readable floor — bigger blocks/text
+  // matter more than seeing everything at once (the user can pan/zoom). When the
+  // graph overflows at the floor zoom, anchor to the top-left so the entry point
+  // (frontend) stays in view; otherwise center it.
+  const zoom = Math.max(
+    0.65,
+    Math.min((containerW / graphW) * 0.94, (containerH / graphH) * 0.94, 1),
+  );
   return {
-    x: (containerW - graphW * zoom) / 2,
-    y: (containerH - graphH * zoom) / 2,
+    x: Math.max(20, (containerW - graphW * zoom) / 2),
+    y: Math.max(20, (containerH - graphH * zoom) / 2),
     zoom,
   };
 }
@@ -256,11 +265,27 @@ function GraphCanvas({
       style={onSelect ? { cursor: "pointer" } : undefined}
     >
       {/* Dual-layer blueprint grid: fine + coarse */}
-      <Background id="fine" variant={BackgroundVariant.Lines} gap={19} lineWidth={0.5} color={SCHEMATIC.gridFine} />
-      <Background id="coarse" variant={BackgroundVariant.Lines} gap={95} lineWidth={1} color={SCHEMATIC.gridCoarse} />
+      <Background
+        id="fine"
+        variant={BackgroundVariant.Lines}
+        gap={19}
+        lineWidth={0.5}
+        color={SCHEMATIC.gridFine}
+      />
+      <Background
+        id="coarse"
+        variant={BackgroundVariant.Lines}
+        gap={95}
+        lineWidth={1}
+        color={SCHEMATIC.gridCoarse}
+      />
       <Controls
         showInteractive={false}
-        style={{ background: SCHEMATIC.canvas, border: `1px solid ${SCHEMATIC.labelBorder}`, borderRadius: 2 }}
+        style={{
+          background: SCHEMATIC.canvas,
+          border: `1px solid ${SCHEMATIC.labelBorder}`,
+          borderRadius: 2,
+        }}
       />
     </ReactFlow>
   );
@@ -271,10 +296,13 @@ function GraphCanvas({
 export default function ArchitectureGraph({
   data,
   onSelect,
+  height = CANVAS_H,
 }: {
   data: Architecture;
   /** When provided, nodes become clickable and this fires with the node id. */
   onSelect?: (id: string) => void;
+  /** Canvas height in px (defaults to the full-page canvas). */
+  height?: number;
 }) {
   const { nodes, edges, graphWidth, graphHeight } = useMemo(() => buildGraph(data), [data]);
 
@@ -288,7 +316,7 @@ export default function ArchitectureGraph({
   }, [graphWidth, graphHeight]);
 
   return (
-    <div ref={containerRef} style={{ height: CANVAS_H, width: "100%" }}>
+    <div ref={containerRef} style={{ height, width: "100%" }}>
       <ReactFlowProvider>
         <GraphCanvas nodes={nodes} edges={edges} viewport={viewport} onSelect={onSelect} />
       </ReactFlowProvider>

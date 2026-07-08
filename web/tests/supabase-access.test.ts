@@ -44,15 +44,25 @@ describe("Supabase access — getResources", () => {
         return sbOk([
           {
             schema: {
-              tables: [{ name: "users", rls: true, columns: [{ name: "id", type: "uuid", nullable: false, pk: true }] }],
-              foreignKeys: [{ fromTable: "posts", fromColumn: "uid", toTable: "users", toColumn: "id" }],
+              tables: [
+                {
+                  name: "users",
+                  rls: true,
+                  columns: [{ name: "id", type: "uuid", nullable: false, pk: true }],
+                },
+              ],
+              foreignKeys: [
+                { fromTable: "posts", fromColumn: "uid", toTable: "users", toColumn: "id" },
+              ],
               functions: [{ name: "count_posts", returns: "integer", args: "" }],
             },
           },
         ]);
-      if (url.endsWith("/functions")) return sbOk([{ slug: "send", name: "send", status: "active", version: 1 }]);
+      if (url.endsWith("/functions"))
+        return sbOk([{ slug: "send", name: "send", status: "active", version: 1 }]);
       if (url.endsWith("/storage/buckets")) return sbOk([{ name: "avatars", public: true }]);
-      if (url.endsWith("/config/auth")) return sbOk({ external_email_enabled: true, external_google_enabled: true });
+      if (url.endsWith("/config/auth"))
+        return sbOk({ external_email_enabled: true, external_google_enabled: true });
       return sbErr(404, "nope");
     });
 

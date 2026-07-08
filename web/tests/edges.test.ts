@@ -33,7 +33,14 @@ const sbJson = { tables: [{ name: "users" }], foreignKeys: [], auth: { providers
 
 const code: CodeFlowResult = {
   detected: [
-    { fromType: "frontend", toType: "table", toId: "users", confidence: "high", resolved: true, via: "" },
+    {
+      fromType: "frontend",
+      toType: "table",
+      toId: "users",
+      confidence: "high",
+      resolved: true,
+      via: "",
+    },
     { fromType: "frontend", toType: "auth", toId: "", confidence: "high", resolved: true, via: "" },
   ],
   detectorsRun: ["supabase-js-data-access"],
@@ -70,16 +77,28 @@ describe("verifyEdges — declared vs detected + synced bindings", () => {
       ...code,
       detected: [
         ...code.detected,
-        { fromType: "frontend", toType: "table", toId: "audit_log", confidence: "high", resolved: true, via: "supabase.from('audit_log')" },
+        {
+          fromType: "frontend",
+          toType: "table",
+          toId: "audit_log",
+          confidence: "high",
+          resolved: true,
+          via: "supabase.from('audit_log')",
+        },
       ],
     };
     const r = verifyEdges(intended(), cfJson, sbJson, extra);
     expect(r.summary.unplanned).toBe(1);
-    expect(r.issues.some((i) => i.severity === "unplanned" && /audit_log/.test(i.message))).toBe(true);
+    expect(r.issues.some((i) => i.severity === "unplanned" && /audit_log/.test(i.message))).toBe(
+      true,
+    );
   });
 
   it("flags a binding that doesn't exist as drift", () => {
-    const cfNoProducer = { ...cfJson, queues: [{ name: "jobs", producerWorkers: [], consumerWorkers: ["api"] }] };
+    const cfNoProducer = {
+      ...cfJson,
+      queues: [{ name: "jobs", producerWorkers: [], consumerWorkers: ["api"] }],
+    };
     const r = verifyEdges(intended(), cfNoProducer, sbJson, code);
     expect(r.statusByKey.get("api->jobs")).toBe("drift"); // api isn't a producer of jobs
   });

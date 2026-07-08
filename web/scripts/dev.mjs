@@ -39,9 +39,7 @@ const cyan = (s) => `\x1b[1;36m${s}\x1b[0m`;
 const yellow = (s) => `\x1b[1;33m${s}\x1b[0m`;
 
 if (port !== preferred) {
-  console.log(
-    yellow(`\n  ⚠ Port ${preferred} is in use — starting Stoa on port ${port} instead.`),
-  );
+  console.log(yellow(`\n  ⚠ Port ${preferred} is in use — starting Stoa on port ${port} instead.`));
 }
 console.log(cyan(`  Stoa dev → http://localhost:${port}\n`));
 

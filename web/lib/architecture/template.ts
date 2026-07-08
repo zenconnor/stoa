@@ -15,7 +15,7 @@ interface SbJson {
 }
 
 export function generateBlueprintMarkdown(cf: CfJson | null, sb: SbJson | null): string {
-  const lines: string[] = ["frontend:web \"Frontend\"", ""];
+  const lines: string[] = ['frontend:web "Frontend"', ""];
 
   const workers = cf?.workers ?? [];
   for (const w of workers) lines.push(`web -> worker:${w.name} "${w.name}"`);

@@ -5,13 +5,7 @@
 
 import { NextResponse } from "next/server";
 
-import {
-  SbError,
-  getApiKeys,
-  listProjects,
-  projectUrl,
-  saveSession,
-} from "@/lib/supabase/client";
+import { SbError, getApiKeys, listProjects, projectUrl, saveSession } from "@/lib/supabase/client";
 import type { SbConnection } from "@/lib/supabase/types";
 
 export const dynamic = "force-dynamic";

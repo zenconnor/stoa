@@ -224,8 +224,7 @@ export default function SupabasePage() {
       }
     : null;
 
-  const selection =
-    result && selectedId ? resolveSelection(selectedId, result.resources) : null;
+  const selection = result && selectedId ? resolveSelection(selectedId, result.resources) : null;
 
   // Connection info for the client-init card (sample mode uses placeholders).
   const url = sampleMode ? "https://sampleref.supabase.co" : conn?.url;
@@ -285,7 +284,11 @@ export default function SupabasePage() {
               </div>
               <p className="cf-hint">
                 Create a token at{" "}
-                <a href="https://supabase.com/dashboard/account/tokens" target="_blank" rel="noreferrer">
+                <a
+                  href="https://supabase.com/dashboard/account/tokens"
+                  target="_blank"
+                  rel="noreferrer"
+                >
                   supabase.com/dashboard/account/tokens
                 </a>{" "}
                 (or run <code>supabase login</code> and Stoa will pick it up). The token is stored
@@ -444,7 +447,9 @@ export default function SupabasePage() {
           </div>
 
           {result.architecture.nodes.length > 0 && (
-            <p className="cf-tip meta">Click any block for its schema and ready-to-paste supabase-js calls.</p>
+            <p className="cf-tip meta">
+              Click any block for its schema and ready-to-paste supabase-js calls.
+            </p>
           )}
 
           {selection && (
@@ -456,7 +461,10 @@ export default function SupabasePage() {
               const s = TIER_STYLE[tier];
               return (
                 <span key={tier}>
-                  <i className="swatch" style={{ background: s.fill, border: `2px solid ${s.stroke}` }} />
+                  <i
+                    className="swatch"
+                    style={{ background: s.fill, border: `2px solid ${s.stroke}` }}
+                  />
                   {SB_LABEL[tier]}
                 </span>
               );

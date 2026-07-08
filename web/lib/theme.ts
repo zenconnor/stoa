@@ -14,43 +14,117 @@ export interface TierStyle {
   chip: string;
 }
 
+// Colors are CSS variables (defined for both light & dark in globals.css under
+// :root and :root[data-theme="dark"]). React Flow applies stroke/fill via inline
+// `style`, so var() resolves — toggling data-theme recolors the whole diagram
+// with no re-render, and these importers never need to know the active theme.
 export const TIER_STYLE: Record<Tier, TierStyle> = {
   // Application architecture
-  client:   { stroke: "#5aa2ff", fill: "#0c1d33", header: "#13335c", chip: "Frontend"   },
-  function: { stroke: "#ffb224", fill: "#2a1d05", header: "#4a3409", chip: "Serverless" },
-  service:  { stroke: "#3ddc97", fill: "#08291b", header: "#0e4631", chip: "Service"    },
-  database: { stroke: "#c77dff", fill: "#1d0f2b", header: "#3a1d54", chip: "Database"    },
-  // Cloudflare resources (Cloudflare orange for Workers, cyan/violet for the rest)
-  worker:   { stroke: "#f6821f", fill: "#2e1a05", header: "#5a3208", chip: "Worker"  },
-  queue:    { stroke: "#38bdf8", fill: "#08222e", header: "#0b3a4d", chip: "Queue"   },
-  storage:  { stroke: "#a78bfa", fill: "#190f2e", header: "#2f1d54", chip: "Storage" },
-  // Supabase resources (Supabase green for tables, distinct hues for the rest)
-  table:         { stroke: "#3ecf8e", fill: "#07261a", header: "#0c4430", chip: "Table"   },
-  rpc:           { stroke: "#fbbf24", fill: "#2a1d05", header: "#4a3409", chip: "Function" },
-  edge_function: { stroke: "#38bdf8", fill: "#08222e", header: "#0b3a4d", chip: "Edge Fn"  },
-  sb_storage:    { stroke: "#a78bfa", fill: "#190f2e", header: "#2f1d54", chip: "Bucket"   },
-  auth:          { stroke: "#f472b6", fill: "#2e0f1f", header: "#54183a", chip: "Auth"     },
+  client: {
+    stroke: "var(--t-client-stroke)",
+    fill: "var(--t-client-fill)",
+    header: "var(--t-client-header)",
+    chip: "Frontend",
+  },
+  function: {
+    stroke: "var(--t-function-stroke)",
+    fill: "var(--t-function-fill)",
+    header: "var(--t-function-header)",
+    chip: "Serverless",
+  },
+  service: {
+    stroke: "var(--t-service-stroke)",
+    fill: "var(--t-service-fill)",
+    header: "var(--t-service-header)",
+    chip: "Service",
+  },
+  database: {
+    stroke: "var(--t-database-stroke)",
+    fill: "var(--t-database-fill)",
+    header: "var(--t-database-header)",
+    chip: "Database",
+  },
+  // Cloudflare resources
+  worker: {
+    stroke: "var(--t-worker-stroke)",
+    fill: "var(--t-worker-fill)",
+    header: "var(--t-worker-header)",
+    chip: "Worker",
+  },
+  queue: {
+    stroke: "var(--t-queue-stroke)",
+    fill: "var(--t-queue-fill)",
+    header: "var(--t-queue-header)",
+    chip: "Queue",
+  },
+  storage: {
+    stroke: "var(--t-storage-stroke)",
+    fill: "var(--t-storage-fill)",
+    header: "var(--t-storage-header)",
+    chip: "Storage",
+  },
+  // Supabase resources
+  table: {
+    stroke: "var(--t-table-stroke)",
+    fill: "var(--t-table-fill)",
+    header: "var(--t-table-header)",
+    chip: "Table",
+  },
+  rpc: {
+    stroke: "var(--t-rpc-stroke)",
+    fill: "var(--t-rpc-fill)",
+    header: "var(--t-rpc-header)",
+    chip: "Function",
+  },
+  edge_function: {
+    stroke: "var(--t-edge_function-stroke)",
+    fill: "var(--t-edge_function-fill)",
+    header: "var(--t-edge_function-header)",
+    chip: "Edge Fn",
+  },
+  sb_storage: {
+    stroke: "var(--t-sb_storage-stroke)",
+    fill: "var(--t-sb_storage-fill)",
+    header: "var(--t-sb_storage-header)",
+    chip: "Bucket",
+  },
+  auth: {
+    stroke: "var(--t-auth-stroke)",
+    fill: "var(--t-auth-fill)",
+    header: "var(--t-auth-header)",
+    chip: "Auth",
+  },
 };
 
 // Verification status colors for the Blueprint view.
 export const STATUS_STYLE = {
-  verified: { stroke: "#3ddc97", glow: "rgba(61,220,151,0.45)", glyph: "✓", label: "Verified" },
-  drift:    { stroke: "#ff5d6c", glow: "rgba(255,93,108,0.40)", glyph: "✕", label: "Drift" },
-  unknown:  { stroke: "#8a97a8", glow: "rgba(138,151,168,0.00)", glyph: "?", label: "Unverified" },
+  verified: {
+    stroke: "var(--st-verified)",
+    glow: "var(--st-verified-glow)",
+    glyph: "✓",
+    label: "Verified",
+  },
+  drift: { stroke: "var(--st-drift)", glow: "var(--st-drift-glow)", glyph: "✕", label: "Drift" },
+  unknown: {
+    stroke: "var(--st-unknown)",
+    glow: "var(--st-unknown-glow)",
+    glyph: "?",
+    label: "Unverified",
+  },
 } as const;
 
 // Neutral schematic colors used across the canvas.
 export const SCHEMATIC = {
-  canvas:     "#0a0e16", // near-black blueprint background
-  gridFine:   "#141d2b",
-  gridCoarse: "#1f2c40",
-  wire:       "#b4c2d6", // bright connector lines (high contrast on dark)
-  fkWire:     "#4a5670", // dimmed data-model (foreign-key) links
-  wireLabel:  "#dbe4f0",
-  labelBg:    "#0a0e16",
-  labelBorder:"#2a3850",
-  nodeTitle:  "#f2f6fc",
-  nodeTech:   "#aeb9cb",
+  canvas: "var(--sc-canvas)",
+  gridFine: "var(--sc-grid-fine)",
+  gridCoarse: "var(--sc-grid-coarse)",
+  wire: "var(--sc-wire)",
+  fkWire: "var(--sc-fk-wire)",
+  wireLabel: "var(--sc-wire-label)",
+  labelBg: "var(--sc-label-bg)",
+  labelBorder: "var(--sc-label-border)",
+  nodeTitle: "var(--sc-node-title)",
+  nodeTech: "var(--sc-node-tech)",
 } as const;
 
 // Legend draw order (left -> right), matching the typical data flow.

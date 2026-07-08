@@ -1,11 +1,182 @@
+/* ========================================================================
+   Theme tokens. :root = LIGHT (default, the warm Stoa.dev look); the dark set
+   lives in :root[data-theme="dark"] below. The diagram reads the --t-/--sc-/--st-
+   vars via theme.ts, so flipping data-theme recolors UI *and* schematic.
+   ======================================================================== */
 :root {
-  --bg: #080b11;
-  --panel: #0f1622;
+  /* Core UI */
+  --bg: #efe6d2; /* warm cream page */
+  --panel: #fbf7ef; /* warm off-white card */
+  --canvas: #f5edda; /* diagram / inset surface */
+  --border: #e4d8bf; /* warm tan hairline */
+  --text: #2a2342; /* deep plum-navy ink */
+  --muted: #6f6786; /* muted plum-grey */
+  --accent: #7c5cf5; /* purple primary */
+  --accent-hover: #9173f7;
+  --accent-weak: #ece6ff; /* purple tint (hover/active fills) */
+  --accent-ink: #ffffff;
+  --accent-2: #f2c63d; /* warm yellow */
+  --accent-2-ink: #2a2342;
+
+  /* Semantic */
+  --danger: #b3261e;
+  --danger-bg: #fceced;
+  --danger-border: #f1bdc0;
+  --warn: #9a6b0f;
+  --warn-bg: #fbf1d6;
+  --warn-border: #e9d29a;
+  --ok: #1f9d64;
+  --dot-live: #1fae6e;
+  --dot-warn: #e0a52a;
+  --dot-drift: #e5484d;
+  --scrim: rgba(42, 35, 66, 0.42);
+  --issue-tag-bg: rgba(42, 35, 66, 0.07);
+
+  /* Schematic surface */
+  --sc-canvas: #f5edda;
+  --sc-grid-fine: #e9ddc4;
+  --sc-grid-coarse: #ddcfae;
+  --sc-wire: #6a5f86;
+  --sc-fk-wire: #bcae90;
+  --sc-wire-label: #2a2342;
+  --sc-label-bg: #fbf7ef;
+  --sc-label-border: #e4d8bf;
+  --sc-node-title: #2a2342;
+  --sc-node-tech: #6f6786;
+
+  /* Diagram tiers — pale tinted cards (light) */
+  --t-client-stroke: #6d4ae0;
+  --t-client-fill: #ece6ff;
+  --t-client-header: #dccdff;
+  --t-function-stroke: #b9831a;
+  --t-function-fill: #fbf0cf;
+  --t-function-header: #f3e0a3;
+  --t-service-stroke: #1f9d64;
+  --t-service-fill: #d8f1e4;
+  --t-service-header: #bbe7cf;
+  --t-database-stroke: #9333ea;
+  --t-database-fill: #f0e2ff;
+  --t-database-header: #e2cbff;
+  --t-worker-stroke: #d9620f;
+  --t-worker-fill: #fbe2d2;
+  --t-worker-header: #f6cbb1;
+  --t-queue-stroke: #2f74e0;
+  --t-queue-fill: #dbe7ff;
+  --t-queue-header: #c1d6ff;
+  --t-storage-stroke: #7c4fe0;
+  --t-storage-fill: #eadfff;
+  --t-storage-header: #d9c7ff;
+  --t-table-stroke: #179a63;
+  --t-table-fill: #d6efe2;
+  --t-table-header: #b8e4cd;
+  --t-rpc-stroke: #b9831a;
+  --t-rpc-fill: #fbf0cf;
+  --t-rpc-header: #f3e0a3;
+  --t-edge_function-stroke: #2f74e0;
+  --t-edge_function-fill: #dbe7ff;
+  --t-edge_function-header: #c1d6ff;
+  --t-sb_storage-stroke: #7c4fe0;
+  --t-sb_storage-fill: #eadfff;
+  --t-sb_storage-header: #d9c7ff;
+  --t-auth-stroke: #d6457f;
+  --t-auth-fill: #fbdcea;
+  --t-auth-header: #f5c2d8;
+
+  /* Status */
+  --st-verified: #1f9d64;
+  --st-verified-glow: rgba(31, 157, 100, 0.32);
+  --st-drift: #e5484d;
+  --st-drift-glow: rgba(229, 72, 77, 0.3);
+  --st-unknown: #a99e86;
+  --st-unknown-glow: rgba(0, 0, 0, 0);
+}
+
+:root[data-theme="dark"] {
+  /* Core UI */
+  --bg: #0e1016;
+  --panel: #161a24;
   --canvas: #0a0e16;
-  --border: #2a3850;
-  --text: #f2f6fc;
-  --muted: #aeb9cb;
-  --accent: #3d8bf5;
+  --border: #2a3142;
+  --text: #f2f4fa;
+  --muted: #aab3c4;
+  --accent: #8b6cf6; /* keep the purple brand on dark */
+  --accent-hover: #9d82f8;
+  --accent-weak: #241c3d;
+  --accent-ink: #ffffff;
+  --accent-2: #f2c63d;
+  --accent-2-ink: #2a2342;
+
+  /* Semantic */
+  --danger: #ff8a90;
+  --danger-bg: #2a0f12;
+  --danger-border: #6b2630;
+  --warn: #ffd08a;
+  --warn-bg: #2a1f08;
+  --warn-border: #6b521f;
+  --ok: #7ee2b8;
+  --dot-live: #3ddc97;
+  --dot-warn: #ffb224;
+  --dot-drift: #ff5d6c;
+  --scrim: rgba(4, 7, 12, 0.72);
+  --issue-tag-bg: rgba(0, 0, 0, 0.3);
+
+  /* Schematic surface */
+  --sc-canvas: #0a0e16;
+  --sc-grid-fine: #141d2b;
+  --sc-grid-coarse: #1f2c40;
+  --sc-wire: #b4c2d6;
+  --sc-fk-wire: #4a5670;
+  --sc-wire-label: #dbe4f0;
+  --sc-label-bg: #0a0e16;
+  --sc-label-border: #2a3850;
+  --sc-node-title: #f2f6fc;
+  --sc-node-tech: #aeb9cb;
+
+  /* Diagram tiers — deep fills (dark) */
+  --t-client-stroke: #5aa2ff;
+  --t-client-fill: #0c1d33;
+  --t-client-header: #13335c;
+  --t-function-stroke: #ffb224;
+  --t-function-fill: #2a1d05;
+  --t-function-header: #4a3409;
+  --t-service-stroke: #3ddc97;
+  --t-service-fill: #08291b;
+  --t-service-header: #0e4631;
+  --t-database-stroke: #c77dff;
+  --t-database-fill: #1d0f2b;
+  --t-database-header: #3a1d54;
+  --t-worker-stroke: #f6821f;
+  --t-worker-fill: #2e1a05;
+  --t-worker-header: #5a3208;
+  --t-queue-stroke: #38bdf8;
+  --t-queue-fill: #08222e;
+  --t-queue-header: #0b3a4d;
+  --t-storage-stroke: #a78bfa;
+  --t-storage-fill: #190f2e;
+  --t-storage-header: #2f1d54;
+  --t-table-stroke: #3ecf8e;
+  --t-table-fill: #07261a;
+  --t-table-header: #0c4430;
+  --t-rpc-stroke: #fbbf24;
+  --t-rpc-fill: #2a1d05;
+  --t-rpc-header: #4a3409;
+  --t-edge_function-stroke: #38bdf8;
+  --t-edge_function-fill: #08222e;
+  --t-edge_function-header: #0b3a4d;
+  --t-sb_storage-stroke: #a78bfa;
+  --t-sb_storage-fill: #190f2e;
+  --t-sb_storage-header: #2f1d54;
+  --t-auth-stroke: #f472b6;
+  --t-auth-fill: #2e0f1f;
+  --t-auth-header: #54183a;
+
+  /* Status */
+  --st-verified: #3ddc97;
+  --st-verified-glow: rgba(61, 220, 151, 0.45);
+  --st-drift: #ff5d6c;
+  --st-drift-glow: rgba(255, 93, 108, 0.4);
+  --st-unknown: #8a97a8;
+  --st-unknown-glow: rgba(0, 0, 0, 0);
 }
 
 * {
@@ -18,7 +189,15 @@ body {
   padding: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 16.5px; /* warmer, larger base type */
+  -webkit-font-smoothing: antialiased;
+  font-family:
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
 }
 
 .wrap {
@@ -42,41 +221,72 @@ body {
   height: 52px;
 }
 .nav-brand {
-  font-weight: 700;
-  letter-spacing: 3px;
-  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  font-size: 17px;
   color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+/* Yellow brand mark, echoing the Stoa.dev logo */
+.nav-brand::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+  background: var(--accent);
+  box-shadow: inset 0 0 0 4px var(--accent-2);
 }
 .nav-tabs {
   display: flex;
   gap: 4px;
 }
+.nav-toggle {
+  margin-left: auto; /* push to the far right of the nav */
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 999px;
+  font-size: 17px;
+  line-height: 1;
+  color: var(--muted);
+  background: var(--panel);
+}
+.nav-toggle:hover:not(:disabled) {
+  color: var(--accent);
+  background: var(--accent-weak);
+}
 .nav-tab {
   display: inline-block;
-  padding: 6px 14px;
-  border-radius: 3px;
-  font-size: 14px;
+  padding: 7px 16px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
   color: var(--muted);
   text-decoration: none;
   border: 1px solid transparent;
 }
 .nav-tab:hover {
   color: var(--text);
-  background: #16202f;
+  background: var(--accent-weak);
 }
 .nav-tab.active {
   color: var(--text);
   border-color: var(--accent);
-  background: #13243a;
+  background: var(--accent-weak);
 }
 
 header h1 {
   margin: 0;
-  font-size: 24px;
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
 }
 
 header p {
-  margin: 6px 0 0;
+  margin: 8px 0 0;
+  font-size: 16px;
   color: var(--muted);
 }
 
@@ -92,17 +302,20 @@ button {
   background: var(--panel);
   color: var(--text);
   border: 1.5px solid var(--border);
-  border-radius: 3px;
-  padding: 9px 15px;
-  font-size: 14px;
-  font-weight: 500;
+  border-radius: 10px;
+  padding: 10px 17px;
+  font-size: 15px;
+  font-weight: 600;
   cursor: pointer;
-  transition: border-color 0.12s, background 0.12s;
+  transition:
+    border-color 0.12s,
+    background 0.12s,
+    box-shadow 0.12s;
 }
 
 button:hover:not(:disabled) {
   border-color: var(--accent);
-  background: #16202f;
+  background: var(--accent-weak);
 }
 
 button:disabled {
@@ -113,23 +326,27 @@ button:disabled {
 button.primary {
   background: var(--accent);
   border-color: var(--accent);
-  color: #06101f;
-  font-weight: 600;
+  color: var(--accent-ink);
+  font-weight: 700;
+  box-shadow: 0 6px 18px rgba(124, 92, 245, 0.28);
 }
 
 button.primary:hover:not(:disabled) {
-  background: #5a9df8;
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+  box-shadow: 0 8px 22px rgba(124, 92, 245, 0.34);
 }
 
 .meta {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14.5px;
+  line-height: 1.55;
 }
 
 .canvas {
   background: var(--canvas);
   border: 1.5px solid var(--border);
-  border-radius: 4px;
+  border-radius: 14px;
   overflow: hidden; /* React Flow manages its own scroll/pan */
   /* Break out wider than the 1000px text column, capped to the viewport so the
      schematic has more room. Centered on the viewport, no horizontal scroll. */
@@ -203,9 +420,9 @@ button.primary:hover:not(:disabled) {
 }
 
 .error {
-  background: #2a0f12;
-  border: 1px solid #6b2630;
-  color: #ffb4bd;
+  background: var(--danger-bg);
+  border: 1px solid var(--danger-border);
+  color: var(--danger);
   padding: 12px 14px;
   border-radius: 8px;
   margin-top: 16px;
@@ -216,7 +433,7 @@ button.primary:hover:not(:disabled) {
 .panel {
   background: var(--panel);
   border: 1.5px solid var(--border);
-  border-radius: 4px;
+  border-radius: 14px;
   padding: 22px;
   margin-top: 20px;
 }
@@ -268,7 +485,7 @@ button.primary:hover:not(:disabled) {
   border-radius: 2px;
   padding: 1px 5px;
   font-size: 11px;
-  color: #d6deea;
+  color: var(--text);
 }
 .cf-hint a {
   color: var(--accent);
@@ -291,7 +508,7 @@ button.primary:hover:not(:disabled) {
 .cf-status {
   background: var(--panel);
   border: 1.5px solid var(--border);
-  border-radius: 4px;
+  border-radius: 14px;
   padding: 16px 18px;
   margin-top: 20px;
   /* Match the diagram canvas width (break out of the 1000px text column). */
@@ -343,11 +560,11 @@ button.primary:hover:not(:disabled) {
   display: inline-block;
 }
 .cf-dot.live {
-  background: #3ddc97;
+  background: var(--dot-live);
   box-shadow: 0 0 0 3px rgba(61, 220, 151, 0.18);
 }
 .cf-dot.warn {
-  background: #ffb224;
+  background: var(--dot-warn);
   box-shadow: 0 0 0 3px rgba(255, 178, 36, 0.18);
 }
 
@@ -386,7 +603,7 @@ button.primary:hover:not(:disabled) {
 .cf-warnings {
   margin-top: 12px;
   font-size: 12px;
-  color: #ffd08a;
+  color: var(--warn);
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -398,7 +615,7 @@ button.primary:hover:not(:disabled) {
 .cf-sync-msg {
   margin-top: 12px;
   font-size: 13px;
-  color: #7ee2b8;
+  color: var(--ok);
 }
 .cf-tip {
   margin: 10px 2px 0;
@@ -480,7 +697,7 @@ button.primary:hover:not(:disabled) {
   border-radius: 3px;
   padding: 2px 7px;
   font-size: 12px;
-  color: #d6deea;
+  color: var(--text);
 }
 .cf-binding-list code i {
   font-style: normal;
@@ -513,8 +730,8 @@ button.primary:hover:not(:disabled) {
 .cf-snippet pre {
   margin: 0;
   padding: 12px;
-  background: #070a10;
-  color: #d6deea;
+  background: #221a3d; /* dark "terminal" card, like the marketing site */
+  color: #ece6ff;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 12.5px;
   line-height: 1.5;
@@ -569,7 +786,7 @@ button.primary:hover:not(:disabled) {
   font-size: 12px;
 }
 .bp-src.on {
-  color: #7ee2b8;
+  color: var(--ok);
 }
 .bp-src.off {
   color: var(--muted);
@@ -607,14 +824,14 @@ button.primary:hover:not(:disabled) {
   margin-bottom: 8px;
 }
 .bp-issue.drift {
-  background: #2a0f12;
-  border-color: #6b2630;
-  color: #ffb4bd;
+  background: var(--danger-bg);
+  border-color: var(--danger-border);
+  color: var(--danger);
 }
 .bp-issue.unplanned {
-  background: #2a1f08;
-  border-color: #6b521f;
-  color: #ffd08a;
+  background: var(--warn-bg);
+  border-color: var(--warn-border);
+  color: var(--warn);
 }
 .bp-issue-tag {
   font-size: 10px;
@@ -622,6 +839,204 @@ button.primary:hover:not(:disabled) {
   letter-spacing: 1px;
   padding: 2px 6px;
   border-radius: 2px;
-  background: rgba(0, 0, 0, 0.3);
+  background: var(--issue-tag-bg);
   flex-shrink: 0;
+}
+
+/* ---- Blueprint stage: diagram + issues rail (side by side) ------------- */
+.bp-stage {
+  /* The stage owns the wide breakout; the canvas flexes inside it. */
+  width: min(1320px, calc(100vw - 40px));
+  margin-left: 50%;
+  transform: translateX(-50%);
+  margin-top: 18px;
+  display: flex;
+  gap: 16px;
+  align-items: stretch;
+}
+.bp-stage .canvas {
+  width: auto;
+  margin: 0;
+  transform: none;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.bp-rail {
+  flex: 0 0 340px;
+  width: 340px;
+  background: var(--panel);
+  border: 1.5px solid var(--border);
+  border-radius: 4px;
+  padding: 14px 14px 10px;
+  overflow-y: auto;
+}
+.bp-rail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}
+.bp-rail-count {
+  font-size: 12px;
+  font-weight: 700;
+  min-width: 22px;
+  text-align: center;
+  padding: 1px 8px;
+  border-radius: 11px;
+  background: var(--border);
+  color: var(--muted);
+}
+.bp-rail-count.has {
+  background: var(--danger-border);
+  color: var(--danger);
+}
+.bp-rail-empty {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--muted);
+  margin: 0;
+}
+
+/* The "chain of thought" thread of flagged issues. */
+.bp-thread {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.bp-thread-item {
+  position: relative;
+  padding: 0 0 16px 18px;
+  margin-left: 4px;
+  border-left: 2px solid var(--border);
+}
+.bp-thread-item:last-child {
+  padding-bottom: 2px;
+  border-left-color: transparent;
+}
+.bp-thread-dot {
+  position: absolute;
+  left: -6px;
+  top: 3px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--muted);
+  box-shadow: 0 0 0 3px var(--panel);
+}
+.bp-thread-item.drift .bp-thread-dot {
+  background: var(--dot-drift);
+}
+.bp-thread-item.unplanned .bp-thread-dot {
+  background: var(--dot-warn);
+}
+.bp-thread-item.drift .bp-issue-tag {
+  color: var(--danger);
+}
+.bp-thread-item.unplanned .bp-issue-tag {
+  color: var(--warn);
+}
+.bp-thread-body p {
+  margin: 5px 0 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text);
+}
+
+@media (max-width: 1000px) {
+  .bp-stage {
+    flex-direction: column;
+  }
+  .bp-rail {
+    flex-basis: auto;
+    width: 100%;
+    max-height: 280px;
+  }
+}
+
+/* ---- C4 drill-in modal (pop-up over a dimmed diagram) ------------------- */
+.c4-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  background: var(--scrim);
+  backdrop-filter: blur(2px);
+}
+.c4-modal {
+  display: flex;
+  flex-direction: column;
+  width: min(880px, 94vw);
+  max-height: 88vh;
+  overflow: hidden;
+  background: var(--panel);
+  border: 1.5px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 24px 70px rgba(42, 35, 66, 0.28);
+}
+.c4-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1.5px solid var(--border);
+  font-size: 15px;
+}
+.c4-modal-sub {
+  color: var(--muted);
+  font-size: 13px;
+}
+.c4-modal-close {
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 2px 9px;
+  font-size: 17px;
+  line-height: 1;
+  color: var(--muted);
+  background: var(--canvas);
+}
+.c4-modal-graph {
+  background: var(--canvas);
+  border-bottom: 1.5px solid var(--border);
+}
+.c4-modal-conns {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 18px;
+  overflow-y: auto;
+}
+.c4-conn-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.c4-conn-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--muted);
+  min-width: 130px;
+}
+.c4-conn-chip {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12.5px;
+  color: var(--text);
+  background: var(--canvas);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 3px 9px;
+}
+.c4-conn-count {
+  font-style: normal;
+  color: var(--muted);
 }

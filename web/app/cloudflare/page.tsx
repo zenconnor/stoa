@@ -211,8 +211,7 @@ export default function CloudflarePage() {
     : 0;
   const backlogKnown = result?.resources.queues.some((q) => q.backlogMessages != null) ?? false;
 
-  const selection =
-    result && selectedId ? resolveSelection(selectedId, result.resources) : null;
+  const selection = result && selectedId ? resolveSelection(selectedId, result.resources) : null;
 
   // ---- Render -------------------------------------------------------------
 
@@ -269,8 +268,8 @@ export default function CloudflarePage() {
                 </button>
               </div>
               <p className="cf-hint">
-                Create a token with <code>Workers Scripts:Read</code>,{" "}
-                <code>Queues:Read</code> and <code>Workers R2 Storage:Read</code> at{" "}
+                Create a token with <code>Workers Scripts:Read</code>, <code>Queues:Read</code> and{" "}
+                <code>Workers R2 Storage:Read</code> at{" "}
                 <a
                   href="https://dash.cloudflare.com/profile/api-tokens"
                   target="_blank"
@@ -278,8 +277,8 @@ export default function CloudflarePage() {
                 >
                   dash.cloudflare.com/profile/api-tokens
                 </a>
-                . The token is stored locally on this machine and never leaves it except to
-                call Cloudflare.
+                . The token is stored locally on this machine and never leaves it except to call
+                Cloudflare.
               </p>
             </form>
           ) : (
@@ -397,14 +396,16 @@ export default function CloudflarePage() {
               <ArchitectureGraph data={result.architecture} onSelect={setSelectedId} />
             ) : (
               <p className="cf-empty meta">
-                No Workers or Queues found for this account. Deploy a Worker, or check that
-                your token has the required read permissions.
+                No Workers or Queues found for this account. Deploy a Worker, or check that your
+                token has the required read permissions.
               </p>
             )}
           </div>
 
           {result.architecture.nodes.length > 0 && (
-            <p className="cf-tip meta">Click any block for its details and ready-to-paste binding config.</p>
+            <p className="cf-tip meta">
+              Click any block for its details and ready-to-paste binding config.
+            </p>
           )}
 
           {selection && (
@@ -416,7 +417,10 @@ export default function CloudflarePage() {
               const s = TIER_STYLE[tier];
               return (
                 <span key={tier}>
-                  <i className="swatch" style={{ background: s.fill, border: `2px solid ${s.stroke}` }} />
+                  <i
+                    className="swatch"
+                    style={{ background: s.fill, border: `2px solid ${s.stroke}` }}
+                  />
                   {CF_LABEL[tier]}
                 </span>
               );

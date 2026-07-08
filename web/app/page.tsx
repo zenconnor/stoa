@@ -59,20 +59,17 @@ export default function BlueprintPage() {
     return () => clearInterval(id);
   }, [sampleMode, autoRefresh, hasBlueprint]);
 
-  const run = useCallback(
-    async (label: string, fn: () => Promise<void>) => {
-      setBusy(label);
-      setError(null);
-      try {
-        await fn();
-      } catch (e) {
-        setError(e instanceof Error ? e.message : String(e));
-      } finally {
-        setBusy(null);
-      }
-    },
-    [],
-  );
+  const run = useCallback(async (label: string, fn: () => Promise<void>) => {
+    setBusy(label);
+    setError(null);
+    try {
+      await fn();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(null);
+    }
+  }, []);
 
   const refresh = () => run("refresh", () => load(sampleMode));
   const loadSample = () => run("sample", () => load(true));
@@ -92,6 +89,8 @@ export default function BlueprintPage() {
   const summary = result?.summary;
   const driftIssues = result?.issues.filter((i) => i.severity === "drift") ?? [];
   const unplannedIssues = result?.issues.filter((i) => i.severity === "unplanned") ?? [];
+  // Drift first (something declared is missing), then unplanned (something exists undeclared).
+  const allIssues = [...driftIssues, ...unplannedIssues];
 
   return (
     <div className="wrap">
@@ -111,8 +110,8 @@ export default function BlueprintPage() {
           <p className="meta" style={{ marginTop: 0 }}>
             Found <code>{result?.blueprintPath ?? "architecture.md"}</code>, but it has no{" "}
             <code>```stoa</code> block — so there’s nothing to render yet. Stoa diagrams the
-            architecture declared in a fenced <code>```stoa</code> block
-            (e.g. <code>frontend:web -&gt; service:api -&gt; table:users</code>).
+            architecture declared in a fenced <code>```stoa</code> block (e.g.{" "}
+            <code>frontend:web -&gt; service:api -&gt; table:users</code>).
           </p>
           <p className="meta">
             Ask Claude Code to <em>“generate an architecture.md for this repo”</em> — the Stoa skill
@@ -131,9 +130,10 @@ export default function BlueprintPage() {
       {result && !hasBlueprint && !sampleMode && !fileButNoBlock && (
         <section className="panel">
           <p className="meta" style={{ marginTop: 0 }}>
-            No <code>architecture.md</code> found at the project root or <code>docs/architecture.md</code>.
-            The best way to get one: ask Claude Code to <em>“generate an architecture.md for this
-            repo”</em> — the Stoa skill reads your code and writes the <code>```stoa</code> block.
+            No <code>architecture.md</code> found at the project root or{" "}
+            <code>docs/architecture.md</code>. The best way to get one: ask Claude Code to{" "}
+            <em>“generate an architecture.md for this repo”</em> — the Stoa skill reads your code
+            and writes the <code>```stoa</code> block.
           </p>
           <p className="meta">
             Or scaffold a quick starter here and edit it, or preview the format with sample data.
@@ -194,7 +194,10 @@ export default function BlueprintPage() {
           {summary && (
             <div className="cf-counts">
               <div className="cf-count">
-                <span className="cf-count-dot" style={{ background: STATUS_STYLE.verified.stroke }} />
+                <span
+                  className="cf-count-dot"
+                  style={{ background: STATUS_STYLE.verified.stroke }}
+                />
                 <span className="cf-count-n">{summary.verified}</span>
                 <span className="cf-count-label">Verified</span>
               </div>
@@ -204,7 +207,10 @@ export default function BlueprintPage() {
                 <span className="cf-count-label">Drift</span>
               </div>
               <div className="cf-count">
-                <span className="cf-count-dot" style={{ background: STATUS_STYLE.unknown.stroke }} />
+                <span
+                  className="cf-count-dot"
+                  style={{ background: STATUS_STYLE.unknown.stroke }}
+                />
                 <span className="cf-count-n">{summary.unknown}</span>
                 <span className="cf-count-label">Unverified</span>
               </div>
@@ -248,40 +254,57 @@ export default function BlueprintPage() {
         </section>
       )}
 
-      {/* Graph */}
+      {/* Graph + issues rail */}
       {result && (hasBlueprint || sampleMode) && (
         <>
-          <div className="canvas">
-            <ArchitectureGraph data={result.architecture} />
+          <div className="bp-stage">
+            <div className="canvas">
+              <ArchitectureGraph data={result.architecture} />
+            </div>
+
+            {/* Issues rail — a "chain of thought" stream of what Stoa flagged in the design. */}
+            <aside className="bp-rail">
+              <div className="bp-rail-head">
+                <span>Issues</span>
+                <span className={`bp-rail-count ${allIssues.length ? "has" : ""}`}>
+                  {allIssues.length}
+                </span>
+              </div>
+              {allIssues.length === 0 ? (
+                <p className="bp-rail-empty">
+                  No issues flagged — the declared design matches what Stoa can verify.
+                </p>
+              ) : (
+                <ol className="bp-thread">
+                  {allIssues.map((i, n) => (
+                    <li key={n} className={`bp-thread-item ${i.severity}`}>
+                      <span className="bp-thread-dot" />
+                      <div className="bp-thread-body">
+                        <span className="bp-issue-tag">{i.severity.toUpperCase()}</span>
+                        <p>{i.message}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </aside>
           </div>
+
           <div className="legend">
             {(["verified", "drift", "unknown"] as const).map((s) => (
               <span key={s}>
-                <i className="swatch" style={{ background: "transparent", border: `2px solid ${STATUS_STYLE[s].stroke}` }} />
+                <i
+                  className="swatch"
+                  style={{
+                    background: "transparent",
+                    border: `2px solid ${STATUS_STYLE[s].stroke}`,
+                  }}
+                />
                 {STATUS_STYLE[s].label}
               </span>
             ))}
           </div>
         </>
-      )}
-
-      {/* Issues */}
-      {result && (driftIssues.length > 0 || unplannedIssues.length > 0) && (
-        <section className="bp-issues">
-          <h3>Issues to resolve</h3>
-          {driftIssues.map((i, n) => (
-            <div key={`d${n}`} className="bp-issue drift">
-              <span className="bp-issue-tag">DRIFT</span>
-              {i.message}
-            </div>
-          ))}
-          {unplannedIssues.map((i, n) => (
-            <div key={`u${n}`} className="bp-issue unplanned">
-              <span className="bp-issue-tag">UNPLANNED</span>
-              {i.message}
-            </div>
-          ))}
-        </section>
       )}
     </div>
   );

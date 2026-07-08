@@ -62,12 +62,17 @@ describe("Cloudflare access — getResources", () => {
             consumers_total_count: 1,
           },
         ]);
-      if (url.endsWith("/r2/buckets")) return cfOk({ buckets: [{ name: "uploads", creation_date: "x" }] });
+      if (url.endsWith("/r2/buckets"))
+        return cfOk({ buckets: [{ name: "uploads", creation_date: "x" }] });
       if (url.endsWith("/graphql"))
         return gql({
           viewer: {
             accounts: [
-              { queuesBacklogAdaptiveGroups: [{ avg: { messages: 5, bytes: 100 }, dimensions: { queueID: "q1" } }] },
+              {
+                queuesBacklogAdaptiveGroups: [
+                  { avg: { messages: 5, bytes: 100 }, dimensions: { queueID: "q1" } },
+                ],
+              },
             ],
           },
         });
@@ -78,7 +83,9 @@ describe("Cloudflare access — getResources", () => {
 
     expect(r.workers.map((w) => w.name)).toEqual(["api"]);
     expect(r.workers[0].url).toBe("https://api.team.workers.dev");
-    expect(r.workers[0].bindings?.some((b) => b.type === "queue" && b.target === "jobs")).toBe(true);
+    expect(r.workers[0].bindings?.some((b) => b.type === "queue" && b.target === "jobs")).toBe(
+      true,
+    );
     expect(r.queues[0].name).toBe("jobs");
     expect(r.queues[0].producerCount).toBe(1);
     expect(r.queues[0].backlogMessages).toBe(5);

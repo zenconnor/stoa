@@ -1,0 +1,250 @@
+{
+  "app": "Taskly (sample)",
+  "generated": "A fictional reference app included so the atlas renders out of the box. Nothing here maps to a real codebase — copy this file, rename it, and edit components/flows to describe your own system. See README.md for the schema.",
+  "canvas": {
+    "w": 1160,
+    "h": 720
+  },
+  "zones": [
+    {
+      "id": "user",
+      "label": "END USERS / BROWSER",
+      "x": 30,
+      "y": 300,
+      "w": 250,
+      "h": 150
+    },
+    {
+      "id": "app",
+      "label": "APP SERVER",
+      "x": 350,
+      "y": 250,
+      "w": 300,
+      "h": 260
+    },
+    {
+      "id": "data",
+      "label": "DATA LAYER",
+      "x": 760,
+      "y": 70,
+      "w": 330,
+      "h": 470
+    },
+    {
+      "id": "external",
+      "label": "EXTERNAL SERVICES",
+      "x": 300,
+      "y": 560,
+      "w": 400,
+      "h": 120
+    }
+  ],
+  "components": [
+    {
+      "id": "web",
+      "label": "Web App (Next.js)",
+      "sub": "app/ + components/ (browser)",
+      "zone": "user",
+      "x": 55,
+      "y": 355,
+      "w": 200
+    },
+    {
+      "id": "api",
+      "label": "API Routes",
+      "sub": "app/api/* route handlers",
+      "zone": "app",
+      "x": 380,
+      "y": 310,
+      "w": 240
+    },
+    {
+      "id": "auth",
+      "label": "Auth Service",
+      "sub": "JWT session issuance + verify",
+      "zone": "data",
+      "x": 790,
+      "y": 120,
+      "w": 270
+    },
+    {
+      "id": "db-users",
+      "label": "users",
+      "sub": "table public.users",
+      "zone": "data",
+      "x": 790,
+      "y": 235,
+      "w": 270
+    },
+    {
+      "id": "db-tasks",
+      "label": "tasks",
+      "sub": "table public.tasks",
+      "zone": "data",
+      "x": 790,
+      "y": 330,
+      "w": 270
+    },
+    {
+      "id": "storage",
+      "label": "Object Storage",
+      "sub": "bucket task-attachments",
+      "zone": "data",
+      "x": 790,
+      "y": 425,
+      "w": 270
+    },
+    {
+      "id": "email",
+      "label": "Email Provider",
+      "sub": "transactional email API",
+      "zone": "external",
+      "x": 330,
+      "y": 600,
+      "w": 200
+    }
+  ],
+  "flows": [
+    {
+      "id": "sign-in",
+      "section": "Account",
+      "title": "Sign in with email + password",
+      "blurb": "A user signs in from the browser; the auth service issues a session token, and that token then authorizes the first API call that loads their profile. This is the canonical browser → auth → API → database path most flows build on.",
+      "steps": [
+        {
+          "from": "web",
+          "to": "auth",
+          "kind": "AUTH",
+          "title": "Login form submits email + password",
+          "body": "The sign-in form posts the credentials to the auth service. This is the only credential-bearing hop; every later request carries a token, not a password.",
+          "code": "const { token } = await auth.signIn({ email, password })",
+          "sources": ["components/LoginForm.tsx", "lib/auth.ts"]
+        },
+        {
+          "from": "auth",
+          "to": "web",
+          "kind": "AUTH",
+          "title": "Session token returned to the browser",
+          "body": "On success the auth service returns a short-lived JWT. The browser stores it (in memory or an httpOnly cookie, depending on config) and attaches it to subsequent API requests.",
+          "code": "// token persisted client-side; auto-refreshed before expiry",
+          "sources": ["lib/auth.ts"]
+        },
+        {
+          "from": "web",
+          "to": "api",
+          "kind": "HTTPS",
+          "title": "Token rides as a Bearer header to the API",
+          "body": "The browser calls GET /api/me with an Authorization: Bearer <token> header to hydrate the signed-in user. No user data crosses the wire without this header.",
+          "code": "fetch('/api/me', { headers: { Authorization: `Bearer ${token}` } })",
+          "sources": ["lib/apiClient.ts", "app/api/me/route.ts"]
+        },
+        {
+          "from": "api",
+          "to": "auth",
+          "kind": "AUTH",
+          "title": "API verifies the token server-side",
+          "body": "The route handler validates the JWT with the auth service before touching any data. An invalid or expired token returns 401 — the server never trusts the client's claim of identity.",
+          "code": "const user = await auth.verify(bearerToken) // throws 401 if invalid",
+          "sources": ["app/api/me/route.ts", "lib/auth.ts"]
+        },
+        {
+          "from": "api",
+          "to": "db-users",
+          "kind": "SQL",
+          "title": "API loads the user profile",
+          "body": "With a verified user id, the handler reads the matching row from the users table and returns the profile. This is the first data read the fresh session unlocks.",
+          "code": "SELECT id, email, name FROM users WHERE id = $1",
+          "sources": ["app/api/me/route.ts", "lib/db.ts"]
+        }
+      ]
+    },
+    {
+      "id": "create-task",
+      "section": "Tasks",
+      "title": "Create a task",
+      "blurb": "A signed-in user submits the new-task form. The API verifies the session, inserts a row, and fires a confirmation email — the standard authenticated write path, ending in an external side effect.",
+      "steps": [
+        {
+          "from": "web",
+          "to": "api",
+          "kind": "HTTPS",
+          "title": "Form POSTs the new task",
+          "body": "The task form POSTs { title, notes, dueDate } to /api/tasks with the Bearer token attached. Client-side validation is advisory only; the server re-validates.",
+          "code": "await fetch('/api/tasks', { method: 'POST', headers, body: JSON.stringify(task) })",
+          "sources": ["components/TaskForm.tsx", "app/api/tasks/route.ts"]
+        },
+        {
+          "from": "api",
+          "to": "auth",
+          "kind": "AUTH",
+          "title": "API verifies the session",
+          "body": "Same guard as every write: the handler calls auth.verify on the Bearer token and derives the owner id from the verified claims, never from the request body.",
+          "code": "const user = await auth.verify(bearerToken)",
+          "sources": ["app/api/tasks/route.ts", "lib/auth.ts"]
+        },
+        {
+          "from": "api",
+          "to": "db-tasks",
+          "kind": "SQL",
+          "title": "Insert the task row",
+          "body": "The handler inserts one row into tasks with owner_id set to the verified user id, then returns the created row so the UI can render it optimistically.",
+          "code": "INSERT INTO tasks (owner_id, title, notes, due_date) VALUES ($1, $2, $3, $4) RETURNING *",
+          "sources": ["app/api/tasks/route.ts", "lib/db.ts"]
+        },
+        {
+          "from": "api",
+          "to": "email",
+          "kind": "HTTPS",
+          "title": "Send a confirmation email",
+          "body": "After a successful insert the API calls the transactional email provider to send a 'task created' notice. A failure here is logged but does not fail the request — the task is already saved.",
+          "code": "await email.send({ to: user.email, template: 'task-created', data: { title } })",
+          "sources": ["app/api/tasks/route.ts", "lib/email.ts"]
+        }
+      ]
+    },
+    {
+      "id": "attach-file",
+      "section": "Tasks",
+      "title": "Attach a file to a task",
+      "blurb": "A user attaches a file to an existing task. The browser never touches the bucket directly — the API verifies ownership, streams the bytes to object storage, and records the resulting path on the task row.",
+      "steps": [
+        {
+          "from": "web",
+          "to": "api",
+          "kind": "HTTPS",
+          "title": "Browser uploads the file to the API",
+          "body": "The attachment control POSTs a multipart body to /api/tasks/:id/attachments with the Bearer token. The client never receives storage credentials; the API is the only writer to the bucket.",
+          "code": "await fetch(`/api/tasks/${id}/attachments`, { method: 'POST', headers, body: form })",
+          "sources": ["components/AttachmentUpload.tsx", "app/api/tasks/[id]/attachments/route.ts"]
+        },
+        {
+          "from": "api",
+          "to": "auth",
+          "kind": "AUTH",
+          "title": "API verifies the session and task ownership",
+          "body": "The handler verifies the token, then confirms the task belongs to the caller before accepting the upload — an ownership check, not just authentication.",
+          "code": "const user = await auth.verify(bearerToken) // then assert task.owner_id === user.id",
+          "sources": ["app/api/tasks/[id]/attachments/route.ts", "lib/auth.ts"]
+        },
+        {
+          "from": "api",
+          "to": "storage",
+          "kind": "STORAGE",
+          "title": "Store the file in object storage",
+          "body": "The API streams the file bytes to the task-attachments bucket under a per-user, per-task key. The bucket is private; files are later served back through an authenticated API proxy, never a public URL.",
+          "code": "await storage.put(`users/${user.id}/tasks/${id}/${filename}`, bytes)",
+          "sources": ["app/api/tasks/[id]/attachments/route.ts", "lib/storage.ts"]
+        },
+        {
+          "from": "api",
+          "to": "db-tasks",
+          "kind": "SQL",
+          "title": "Record the attachment path on the task",
+          "body": "Finally the handler appends the storage key to the task's attachments so the file can be listed and retrieved later. The write and the upload succeed or fail together from the user's point of view.",
+          "code": "UPDATE tasks SET attachments = attachments || $2 WHERE id = $1",
+          "sources": ["app/api/tasks/[id]/attachments/route.ts", "lib/db.ts"]
+        }
+      ]
+    }
+  ]
+}

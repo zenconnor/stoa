@@ -104,9 +104,16 @@ function WorkerDetail({ w }: { w: CfWorker }) {
         {w.detailError && <Row label="Detail">⚠ {w.detailError}</Row>}
       </div>
 
-      <CopyBlock label="Call from another Worker (wrangler.toml)" code={workerServiceBindingSnippet(w)} />
+      <CopyBlock
+        label="Call from another Worker (wrangler.toml)"
+        code={workerServiceBindingSnippet(w)}
+      />
       {w.url && (
-        <CopyBlock label="Call over HTTP" lang="js" code={`const res = await fetch("${w.url}/...");`} />
+        <CopyBlock
+          label="Call over HTTP"
+          lang="js"
+          code={`const res = await fetch("${w.url}/...");`}
+        />
       )}
     </>
   );
@@ -118,10 +125,16 @@ function QueueDetail({ q }: { q: CfQueue }) {
     <>
       <div className="cf-rows">
         <Row label="Producers">
-          {q.producers.map((p) => p.script).filter(Boolean).join(", ") || <em>none</em>}
+          {q.producers
+            .map((p) => p.script)
+            .filter(Boolean)
+            .join(", ") || <em>none</em>}
         </Row>
         <Row label="Consumers">
-          {q.consumers.map((c) => c.script).filter(Boolean).join(", ") || <em>none</em>}
+          {q.consumers
+            .map((c) => c.script)
+            .filter(Boolean)
+            .join(", ") || <em>none</em>}
         </Row>
         {q.backlogMessages != null && (
           <Row label="Backlog">

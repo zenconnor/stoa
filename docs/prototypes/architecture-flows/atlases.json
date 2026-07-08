@@ -1,0 +1,5 @@
+{
+  "atlases": [
+    { "id": "sample", "label": "Taskly (sample)", "file": "sample-flows.json" }
+  ]
+}

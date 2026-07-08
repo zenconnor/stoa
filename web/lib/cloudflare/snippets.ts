@@ -100,7 +100,7 @@ export function buildExportMarkdown(res: CfResources, account: string): string {
     out.push(fence(workerServiceBindingSnippet(w)));
     if (w.url) {
       out.push("Or over HTTP:");
-      out.push("```js\nconst res = await fetch(\"" + w.url + "/...\");\n```");
+      out.push('```js\nconst res = await fetch("' + w.url + '/...");\n```');
     }
     out.push("");
   }
