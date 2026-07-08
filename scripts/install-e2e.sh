@@ -89,9 +89,9 @@ say "stoa init $app"
 stoa init "$app"
 [ -f "$app/architecture.md" ] || { echo "install-e2e: 'stoa init' did not scaffold architecture.md"; exit 1; }
 
-say "booting: stoa <app> --no-open --no-skill, asserting HTTP 200"
+say "booting: stoa <app> --no-open, asserting HTTP 200 + skill install"
 log="$work/stoa.log"
-stoa --no-open --no-skill "$app" >"$log" 2>&1 &
+stoa --no-open "$app" >"$log" 2>&1 &
 srv_pid=$!
 
 url=""
@@ -110,4 +110,9 @@ for _ in $(seq 1 150); do
 done
 [ "$ok" = 1 ] || { echo "install-e2e: $url never served 200:"; cat "$log"; exit 1; }
 
-say "PASS — downloaded $pkg_name from a registry, installed globally, 'stoa init' scaffolded, and 'stoa .' served $url."
+# The initial run also installs the Stoa skill for supported coding agents.
+[ -f "$HOME/.claude/skills/stoa/SKILL.md" ] || { echo "install-e2e: Claude Code skill was not installed"; exit 1; }
+[ -f "$HOME/.agents/skills/stoa/SKILL.md" ] || { echo "install-e2e: Codex skill was not installed"; exit 1; }
+say "installed the Stoa skill for Claude Code (~/.claude/skills) + Codex (~/.agents/skills)"
+
+say "PASS — downloaded $pkg_name from a registry, installed globally, 'stoa init' scaffolded, 'stoa .' served $url, and skills installed for both agents."

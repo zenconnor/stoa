@@ -46,36 +46,44 @@ Usage:
 Options:
   -p, --port <number>    Preferred port (auto-picks a free one otherwise)
       --no-open          Don't open the browser automatically
-      --no-skill         Don't install the Stoa Claude Code skill
-      --reinstall-skill  Overwrite the installed skill with this version's copy
+      --no-skill         Don't install the Stoa agent skills (Claude Code + Codex)
+      --reinstall-skill  Overwrite the installed skills with this version's copy
   -v, --version          Print version
   -h, --help             Show this help
 
-On first run, stoa installs a Claude Code skill into ~/.claude/skills/stoa so
-Claude reads your synced architecture files (opt out with --no-skill). The GUI
-is served on 127.0.0.1 only; Cloudflare/Supabase tokens are stored in your user
-config dir, never in the target repo.`);
+On first run, stoa installs its skill for supported coding agents — Claude Code
+(~/.claude/skills/stoa) and Codex (~/.agents/skills/stoa) — so they read your
+synced architecture files (opt out with --no-skill). The GUI is served on
+127.0.0.1 only; Cloudflare/Supabase tokens are stored in your user config dir,
+never in the target repo.`);
 }
 
-// Install the bundled Claude Code skill into the user's personal skills dir.
-// Transparent (prints a notice), idempotent (skips if already present), and
-// opt-out-able (--no-skill). Best-effort: never blocks launching the GUI.
+// Install the bundled Stoa skill for whichever coding agents the user has, the
+// same way for each: automatically on first run, idempotent (skips an existing
+// copy unless --reinstall-skill), opt-out via --no-skill, best-effort (never
+// blocks the GUI). Claude Code → ~/.claude/skills; Codex → ~/.agents/skills.
 function installSkill(opts) {
   if (!opts.installSkill) return;
   if (!fs.existsSync(path.join(SKILL_SRC, "SKILL.md"))) return; // not bundled
-  const claudeDir = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), ".claude");
-  const dest = path.join(claudeDir, "skills", "stoa");
-  const already = fs.existsSync(path.join(dest, "SKILL.md"));
-  if (already && !opts.reinstallSkill) return; // leave the user's copy as-is
-  try {
-    fs.mkdirSync(path.dirname(dest), { recursive: true });
-    fs.cpSync(SKILL_SRC, dest, { recursive: true });
-    console.log(
-      `  ${already ? "updated" : "installed"} Claude Code skill → ${dest}` +
-        (already ? "" : "  (use --no-skill to skip)"),
-    );
-  } catch (err) {
-    console.warn(`  note: couldn't install the Claude skill (${err.message}); continuing.`);
+  const home = os.homedir();
+  const targets = [
+    {
+      label: "Claude Code",
+      skillsDir: path.join(process.env.CLAUDE_CONFIG_DIR || path.join(home, ".claude"), "skills"),
+    },
+    { label: "Codex", skillsDir: path.join(home, ".agents", "skills") },
+  ];
+  for (const { label, skillsDir } of targets) {
+    const dest = path.join(skillsDir, "stoa");
+    const already = fs.existsSync(path.join(dest, "SKILL.md"));
+    if (already && !opts.reinstallSkill) continue; // leave the user's copy as-is
+    try {
+      fs.mkdirSync(skillsDir, { recursive: true });
+      fs.cpSync(SKILL_SRC, dest, { recursive: true });
+      console.log(`  ${already ? "updated" : "installed"} ${label} skill → ${dest}`);
+    } catch (err) {
+      console.warn(`  note: couldn't install the ${label} skill (${err.message}); continuing.`);
+    }
   }
 }
 
