@@ -15,10 +15,11 @@
 #   unit        vitest — pure logic (parse, edges, graph, codeflow)
 #   integration vitest — provider-access layer (cloudflare + supabase clients)
 #   check       lint + typecheck + unit + integration  ← fast pre-commit loop (default)
+#   audit       npm audit (prod deps, gate=critical) + npm audit signatures
 #   build       assemble the publishable package (next build → dist-npm/)
 #   smoke       pack dist-npm, install into a clean prefix, boot the CLI, assert 200
 #   e2e         build + smoke            ← exercises the published npm artifact
-#   all         check + e2e              ← the full pipeline
+#   all         check + audit + e2e      ← the full pipeline
 #
 # The tiers map 1:1 to the ephemeral CI containers in ci/docker-compose.yml.
 #
@@ -74,6 +75,20 @@ stage_integration() {
   ( cd "$WEB" && npx --no-install vitest run access )
 }
 
+stage_audit() {
+  deps
+  # Gate on PRODUCTION deps only, at `critical`: dev-only tooling (vitest/esbuild)
+  # is never bundled into the published tarball, and the residual high/moderate
+  # Next.js advisories are Next-15-only fixes accepted under the localhost-only,
+  # single-user threat model. Raise toward `high` once Next.js 15 lands.
+  bold audit "npm audit — production deps (gate: critical)"
+  ( cd "$WEB" && npm audit --omit=dev --audit-level=critical )
+  # Supply-chain: verify every installed package (incl. transitive) is signed by
+  # the registry — catches tampered/compromised tarballs before they run.
+  bold audit "npm audit signatures — registry provenance of the full tree"
+  ( cd "$WEB" && npm audit signatures )
+}
+
 stage_check() {
   stage_lint
   stage_typecheck
@@ -98,6 +113,7 @@ stage_e2e() {
 
 stage_all() {
   stage_check
+  stage_audit
   stage_e2e
   bold all "PASS"
 }
@@ -105,10 +121,10 @@ stage_all() {
 main() {
   local stage="${1:-check}"
   case "$stage" in
-    lint|typecheck|unit|integration|check|build|smoke|e2e|all) "stage_$stage" ;;
+    lint|typecheck|unit|integration|audit|check|build|smoke|e2e|all) "stage_$stage" ;;
     *)
       echo "ci.sh: unknown stage '$stage'" >&2
-      echo "stages: lint typecheck unit integration check build smoke e2e all" >&2
+      echo "stages: lint typecheck unit integration audit check build smoke e2e all" >&2
       exit 2
       ;;
   esac

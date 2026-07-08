@@ -1,0 +1,36 @@
+# Ephemeral CI containers on a no-CVE Chainguard Node image. Reproduces locally
+# what GitHub Actions runs. All real logic lives in scripts/ci.sh.
+#
+# The headline tier is `smoke` — it boots the PUBLISHED tarball on a minimal
+# image, proving `npx stoa-plugin` runs on a clean runtime with only what ships.
+# Build the tarball first (on your host's Node), then smoke it on the image:
+#
+#   bash scripts/ci.sh build                                   # → dist-npm/
+#   docker compose -f ci/docker-compose.yml run --rm smoke     # boot it on Chainguard
+#
+# check/audit also run in-container (fully isolated: web/node_modules + web/.next
+# are container-only volumes, so a Linux npm ci never clobbers a macOS host):
+#
+#   docker compose -f ci/docker-compose.yml run --rm check
+#   docker compose -f ci/docker-compose.yml run --rm audit
+name: stoa-ci
+
+services:
+  check:
+    build: { context: .., dockerfile: ci/Dockerfile }
+    init: true
+    volumes: ["..:/work", "/work/web/node_modules", "/work/web/.next"]
+    command: bash scripts/ci.sh check
+
+  audit:
+    build: { context: .., dockerfile: ci/Dockerfile }
+    init: true
+    volumes: ["..:/work", "/work/web/node_modules", "/work/web/.next"]
+    command: bash scripts/ci.sh audit
+
+  # Boots the dist-npm/ tarball you built on the host, on the minimal image.
+  smoke:
+    build: { context: .., dockerfile: ci/Dockerfile }
+    init: true
+    volumes: ["..:/work"]
+    command: bash scripts/ci.sh smoke

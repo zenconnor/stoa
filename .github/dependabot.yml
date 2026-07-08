@@ -1,0 +1,26 @@
+# Keep dependencies current on a regular cadence. Dev tooling is grouped into a
+# single PR to cut noise; runtime bumps come through individually so they're easy
+# to review. Security advisories are opened by Dependabot regardless of schedule.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /web
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      dev-tooling:
+        patterns: ["eslint*", "@types/*", "typescript", "vitest", "@vitest/*", "prettier"]
+    labels: ["dependencies"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    labels: ["ci"]
+
+  - package-ecosystem: docker
+    directory: /ci
+    schedule:
+      interval: weekly
+    labels: ["ci"]

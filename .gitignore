@@ -56,3 +56,10 @@ web/.swc/
 # already ignored above; this also keeps the generated manifests out.
 docs/prototypes/**/package.json
 docs/prototypes/**/package-lock.json
+
+# Machine-custom dev + CI overrides (never shared)
+.env
+.env.local
+docker-compose.override.yml
+ci/*.local.yml
+ci/*.local.yaml
