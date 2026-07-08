@@ -34,3 +34,25 @@ SUPABASE.md
 
 # OS / editor
 .DS_Store
+.vscode/
+.idea/
+*.swp
+*~
+
+# Dev artifacts not needed in a public release
+# test + coverage output
+coverage/
+web/coverage/
+*.lcov
+# local logs
+*.log
+logs/
+# framework caches
+.turbo/
+web/.vercel/
+web/.swc/
+# ad-hoc dependency installs inside doc prototypes
+# (e.g. the `npm i elkjs` fallback in architecture-flows-elk/) — node_modules is
+# already ignored above; this also keeps the generated manifests out.
+docs/prototypes/**/package.json
+docs/prototypes/**/package-lock.json
