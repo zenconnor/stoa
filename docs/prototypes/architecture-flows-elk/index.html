@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Architecture Flows — ELK auto-layout</title>
+<style>
+  /* Same ToDesktop-style atlas look — but node positions + edge routes are
+     computed by ELK (deterministic layered layout), not authored by hand. */
+  :root {
+    --bg: #faf8f4; --panel: #ffffff; --ink: #17171a; --muted: #73716c;
+    --line: #dedad2; --line-soft: #eae6de; --accent: #e8553a; --accent-soft: #fdeeea;
+    --accent-ink: #ffffff; --accent-2: #e8553a; --hover: #f3f0e9; --active-ink: #ffffff;
+    --active-muted: #b9b6af; --zone-border: #cfc9bd; --zone-label: #a09b90;
+    --node-shadow: 0 1px 0 rgba(23, 23, 26, 0.08); --node-hover-ring: #eeeae1;
+    --badge-bg: #ffffff; --ink-soft: #3c3a36; --code-bg: #211d2e; --code-ink: #efeaff;
+    --chip-bg: #f4f1ea; --card-on-bg: #fffdfb;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --k-https: #2f74e0; --k-auth: #d6457f; --k-sql: #1f9d64; --k-queue: #0e9bbf;
+    --k-storage: #7c4fe0; --k-ai: #b9831a; --k-webhook: #e8553a; --k-internal: #6b7280;
+  }
+  html[data-theme="stoa"] {
+    --bg: #efe6d2; --panel: #fbf7ef; --ink: #2a2342; --muted: #6f6786; --line: #e4d8bf;
+    --line-soft: #ece2cc; --accent: #7c5cf5; --accent-soft: #ece6ff; --accent-2: #f2c63d;
+    --hover: #f0e9db; --active-muted: #b9b2cb; --zone-border: #d6c9a8; --zone-label: #a2987f;
+    --node-shadow: 0 1px 0 rgba(42, 35, 66, 0.08); --node-hover-ring: #e6dcc4;
+    --badge-bg: #fbf7ef; --ink-soft: #4d4663; --code-bg: #221a3d; --code-ink: #ece6ff;
+    --chip-bg: #f1e9d6; --card-on-bg: #fffdf7;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px;
+    display: flex; flex-direction: column; overflow: hidden; }
+
+  .top { display: flex; align-items: center; gap: 14px; padding: 12px 22px 11px;
+    border-bottom: 1px solid var(--line); background: var(--panel); flex: 0 0 auto; }
+  .top h1 { margin: 0; font: 700 19px var(--mono); letter-spacing: -0.3px; }
+  .top h1 .dot { color: var(--accent-2); }
+  .top .sub { color: var(--muted); font: 400 13.5px var(--mono); }
+  .badge-elk { font: 700 10.5px var(--mono); letter-spacing: 1px; text-transform: uppercase;
+    color: var(--accent); background: var(--accent-soft); border: 1px solid var(--accent);
+    border-radius: 5px; padding: 3px 8px; }
+  .repo-pick { display: flex; gap: 6px; margin-left: 14px; }
+  .repo-pick button { font: 600 12px var(--mono); cursor: pointer; background: var(--panel);
+    color: var(--muted); border: 1.5px solid var(--line); border-radius: 999px; padding: 5px 13px; }
+  .repo-pick button:hover { border-color: var(--ink); color: var(--ink); }
+  .repo-pick button.on { background: var(--ink); border-color: var(--ink); color: var(--active-ink); }
+  .top .hint { margin-left: auto; color: var(--muted); font: 400 12.5px var(--mono); }
+
+  .cols { flex: 1 1 auto; display: flex; min-height: 0; }
+  .side { flex: 0 0 300px; overflow-y: auto; border-right: 1px solid var(--line);
+    background: var(--panel); padding: 18px 14px 30px; }
+  .side .section { font: 600 11px var(--mono); letter-spacing: 2px; color: var(--muted);
+    text-transform: uppercase; margin: 18px 8px 8px; }
+  .side .section:first-child { margin-top: 0; }
+  .flow-btn { display: block; width: 100%; text-align: left; cursor: pointer; background: none;
+    border: 1px solid transparent; border-radius: 8px; padding: 11px 12px; margin-bottom: 4px; color: inherit; }
+  .flow-btn:hover { background: var(--hover); }
+  .flow-btn .t { font: 700 14.5px var(--mono); }
+  .flow-btn .d { color: var(--muted); font-size: 12.5px; line-height: 1.45; margin-top: 3px; }
+  .flow-btn.active { background: var(--ink); border-color: var(--ink); }
+  .flow-btn.active .t { color: var(--active-ink); }
+  .flow-btn.active .d { color: var(--active-muted); }
+
+  .stage { flex: 1 1 auto; min-width: 0; position: relative; overflow: auto; }
+  .canvas-wrap { position: relative; transform-origin: 0 0; }
+  .canvas-wrap svg { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
+  .zone { position: absolute; border: 1.5px dashed var(--zone-border); border-radius: 10px; pointer-events: none; }
+  .zone .zlabel { position: absolute; top: -9px; left: 14px; padding: 0 7px; background: var(--bg);
+    font: 600 10.5px var(--mono); letter-spacing: 2px; color: var(--zone-label); }
+  .node { position: absolute; background: var(--panel); border: 1.5px solid var(--ink);
+    border-radius: 6px; padding: 8px 11px; cursor: pointer; overflow: hidden;
+    transition: opacity .18s, box-shadow .18s, border-color .18s; box-shadow: var(--node-shadow); }
+  .node .nlabel { font: 700 13px var(--mono); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .node .nsub { font: 400 10px var(--mono); color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .node.dim { opacity: .3; }
+  .node.hot { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .node:hover { box-shadow: 0 0 0 3px var(--node-hover-ring); }
+
+  .edge { fill: none; stroke-width: 1.7; opacity: .9; }
+  .edge.faded { opacity: .18; }
+  .edge.active-step { stroke-width: 2.6; stroke-dasharray: 7 5; animation: march 0.9s linear infinite; }
+  @keyframes march { to { stroke-dashoffset: -12; } }
+  .arrowhead { stroke: none; }
+  .arrowhead.faded { opacity: .18; }
+  .badge { cursor: pointer; pointer-events: auto; }
+  .badge circle { fill: var(--badge-bg); stroke-width: 1.6; }
+  .badge text { font: 700 11px var(--mono); text-anchor: middle; dominant-baseline: central; }
+  .badge.on circle { fill: var(--accent); stroke: var(--accent); }
+  .badge.on text { fill: var(--accent-ink); }
+
+  .legend { position: sticky; bottom: 0; left: 0; display: flex; gap: 16px; flex-wrap: wrap;
+    align-items: center; padding: 8px 18px; font: 500 11px var(--mono); color: var(--muted);
+    background: linear-gradient(to top, var(--bg) 75%, transparent); width: max-content; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+
+  .panel-r { flex: 0 0 430px; overflow-y: auto; border-left: 1px solid var(--line);
+    background: var(--panel); padding: 20px 20px 40px; }
+  .panel-r h2 { margin: 0 0 6px; font: 700 20px var(--mono); letter-spacing: -0.3px; }
+  .panel-r .blurb { color: var(--ink-soft); font-size: 14px; line-height: 1.55; margin: 0 0 14px; }
+  .stepnav { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+  .stepnav button { font: 600 13px var(--mono); cursor: pointer; background: var(--panel);
+    color: var(--ink); border: 1.5px solid var(--line); border-radius: 7px; padding: 7px 14px; }
+  .stepnav button:hover:not(:disabled) { border-color: var(--ink); }
+  .stepnav button:disabled { opacity: .4; cursor: default; }
+  .stepnav .count { margin-left: auto; font: 500 12.5px var(--mono); color: var(--muted); }
+  .step-card { border: 1.5px solid var(--line); border-radius: 10px; padding: 13px 15px;
+    margin-bottom: 12px; cursor: pointer; transition: border-color .15s, background .15s, opacity .15s; }
+  .step-card.dimmed { opacity: .55; }
+  .step-card.on { border-color: var(--accent); background: var(--card-on-bg);
+    box-shadow: 0 0 0 3px var(--accent-soft); opacity: 1; }
+  .step-head { display: flex; align-items: center; gap: 9px; }
+  .step-num { flex: 0 0 22px; width: 22px; height: 22px; border-radius: 50%; background: var(--ink);
+    color: #fff; font: 700 11.5px var(--mono); display: flex; align-items: center; justify-content: center; }
+  .step-card.on .step-num { background: var(--accent); }
+  .step-route { font: 700 13.5px var(--mono); }
+  .step-route .arr { color: var(--muted); font-weight: 400; }
+  .step-kind { margin-left: auto; font: 700 10px var(--mono); letter-spacing: 1px; color: #fff;
+    border-radius: 4px; padding: 3px 7px; }
+  .step-title { font-weight: 700; font-size: 14.5px; margin: 9px 0 4px; }
+  .step-body { font-size: 13.5px; line-height: 1.55; color: var(--ink-soft); }
+  .step-code { margin-top: 9px; background: var(--code-bg); color: var(--code-ink);
+    font: 400 11.5px var(--mono); line-height: 1.55; border-radius: 7px; padding: 9px 12px; overflow-x: auto; white-space: pre; }
+  .step-src { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 5px; }
+  .step-src span { font: 500 10.5px var(--mono); color: var(--muted); background: var(--chip-bg);
+    border: 1px solid var(--line-soft); border-radius: 4px; padding: 2px 7px; }
+  .empty { color: var(--muted); font: 400 14px var(--mono); padding: 40px 10px; text-align: center; }
+  .laying { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font: 600 14px var(--mono); color: var(--muted); background: var(--bg); z-index: 5; }
+  /* collapsed C4 container nodes */
+  .node.group { border-color: var(--accent); background: var(--card-on-bg);
+    box-shadow: 0 0 0 1px var(--accent-soft), var(--node-shadow); }
+  .node.group .nlabel::before { content: "▸ "; color: var(--accent); font-weight: 700; }
+  .node .ncount { margin-left: 7px; font: 700 10px var(--mono); color: var(--accent);
+    background: var(--accent-soft); border-radius: 999px; padding: 1px 6px; vertical-align: 1px; }
+  /* C4 drill-in modal */
+  .drill-ov { position: fixed; inset: 0; background: rgba(20,18,14,.42);
+    display: flex; align-items: center; justify-content: center; z-index: 50; }
+  .drill-card { background: var(--panel); color: var(--ink); border: 1.5px solid var(--line);
+    border-radius: 14px; width: min(560px, 92vw); max-height: 80vh; display: flex; flex-direction: column;
+    box-shadow: 0 24px 70px rgba(0,0,0,.30); overflow: hidden; }
+  .drill-head { display: flex; align-items: center; justify-content: space-between; padding: 15px 18px;
+    border-bottom: 1px solid var(--line); font: 400 15px var(--mono); }
+  .drill-head b { font-weight: 700; }
+  .drill-x { border: none; background: none; font-size: 15px; cursor: pointer; color: var(--muted); }
+  .drill-body { overflow-y: auto; padding: 6px 4px; }
+  .drill-row { padding: 9px 15px; border-bottom: 1px solid var(--line-soft); font: 400 13px var(--mono); }
+  .drill-row:last-child { border-bottom: none; }
+  .drill-sub { color: var(--muted); font-size: 11px; }
+  .drill-io { color: var(--ink-soft); font-size: 11.5px; margin-top: 3px; }
+  .drill-foot { padding: 11px 16px; border-top: 1px solid var(--line); color: var(--muted); font: 400 11.5px var(--mono); }
+</style>
+<script>
+  (function () {
+    try {
+      var q = new URLSearchParams(location.search).get("theme");
+      var t = q || localStorage.getItem("atlas-theme");
+      if (t === "stoa") document.documentElement.dataset.theme = "stoa";
+      if (q === "stoa" || q === "paper") localStorage.setItem("atlas-theme", q);
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+  <div class="top">
+    <h1><span id="appName">Architecture Flows</span></h1>
+    <span class="badge-elk">ELK auto-layout</span>
+    <span class="sub" id="appSub"></span>
+    <div class="repo-pick" id="repoPick"></div>
+    <div class="repo-pick" id="themePick" title="Color scheme"></div>
+    <div class="repo-pick" id="levelPick" title="C4 level"></div>
+    <div class="repo-pick"><button id="zoomBtn" title="Toggle zoom">Fit ⤢</button></div>
+    <span class="hint">&larr; &rarr; step through &nbsp;·&nbsp; click any node, edge, or step</span>
+  </div>
+
+  <div class="cols">
+    <aside class="side" id="side"></aside>
+    <main class="stage" id="stage">
+      <div class="canvas-wrap" id="canvas"><svg id="wires"></svg></div>
+      <div class="legend" id="legend"></div>
+      <div class="laying" id="laying" style="display:none">computing ELK layout…</div>
+    </main>
+    <aside class="panel-r" id="panel"></aside>
+  </div>
+
+<script src="./elk.bundled.js"></script>
+<script>
+(async function () {
+  "use strict";
+  const KIND_COLOR = {
+    HTTPS: cssVar("--k-https"), AUTH: cssVar("--k-auth"), SQL: cssVar("--k-sql"),
+    QUEUE: cssVar("--k-queue"), STORAGE: cssVar("--k-storage"), AI: cssVar("--k-ai"),
+    WEBHOOK: cssVar("--k-webhook"), INTERNAL: cssVar("--k-internal"),
+  };
+  function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+
+  const canvas = document.getElementById("canvas");
+  const wires = document.getElementById("wires");
+  const side = document.getElementById("side");
+  const stage = document.getElementById("stage");
+  const laying = document.getElementById("laying");
+
+  let MANIFEST;
+  try { MANIFEST = await (await fetch("./atlases.json")).json(); }
+  catch (e) {
+    document.getElementById("panel").innerHTML = '<div class="empty">Could not load atlases.json.</div>';
+    return;
+  }
+  const pick = document.getElementById("repoPick");
+  for (const a of MANIFEST.atlases) {
+    const b = el("button"); b.id = "repo-" + a.id; b.textContent = a.label;
+    b.addEventListener("click", () => loadAtlas(a.id, true)); pick.appendChild(b);
+  }
+
+  let DATA = null, comps = new Map(), CANVAS_W = 0, CANVAS_H = 0;
+  let flow = null, stepIdx = 0, EDGE_GEOM = {};
+  let VIEW = null, level = "container";
+
+  // C4 zoom level: Context (one node per zone) / Container (collapse datastore
+  // fan-out into one container each) / Component (the full flat graph).
+  const LEVELS = [{ id: "context", label: "Context" }, { id: "container", label: "Container" }, { id: "component", label: "Component" }];
+  const levelPick = document.getElementById("levelPick");
+  for (const lv of LEVELS) {
+    const b = el("button"); b.id = "lvl-" + lv.id; b.textContent = lv.label;
+    b.addEventListener("click", () => setLevel(lv.id)); levelPick.appendChild(b);
+  }
+  function setLevel(id) {
+    level = id;
+    document.querySelectorAll("#levelPick button").forEach((b) => b.classList.toggle("on", b.id === "lvl-" + id));
+    if (DATA) buildAtlas();
+  }
+  document.getElementById("lvl-" + level).classList.add("on");
+
+  const THEMES = [{ id: "paper", label: "Paper" }, { id: "stoa", label: "Stoa" }];
+  const themePick = document.getElementById("themePick");
+  for (const t of THEMES) {
+    const b = el("button"); b.id = "theme-" + t.id; b.textContent = t.label;
+    b.addEventListener("click", () => setTheme(t.id)); themePick.appendChild(b);
+  }
+  function setTheme(id) {
+    if (id === "stoa") document.documentElement.dataset.theme = "stoa";
+    else delete document.documentElement.dataset.theme;
+    try { localStorage.setItem("atlas-theme", id); } catch (e) {}
+    document.querySelectorAll("#themePick button").forEach((b) => b.classList.toggle("on", b.id === "theme-" + id));
+    if (flow) renderWires();
+  }
+  setTheme(document.documentElement.dataset.theme === "stoa" ? "stoa" : "paper");
+
+  async function loadAtlas(id, pushUrl) {
+    const a = MANIFEST.atlases.find((x) => x.id === id) ?? MANIFEST.atlases[0];
+    try { DATA = await (await fetch("./" + a.file)).json(); }
+    catch (e) { document.getElementById("panel").innerHTML = `<div class="empty">Could not load ${esc(a.file)}.</div>`; return; }
+    document.querySelectorAll("#repoPick button").forEach((b) => b.classList.toggle("on", b.id === "repo-" + a.id));
+    if (pushUrl) history.replaceState(null, "", "?repo=" + a.id);
+    document.getElementById("appName").innerHTML = `${esc(DATA.app)} <span class="dot">·</span> Architecture Flows`;
+    document.getElementById("appSub").textContent = DATA.subtitle || "how data moves between components";
+    document.title = DATA.app + " · Architecture Flows";
+    await buildAtlas();
+  }
+
+  // ——— ELK layout: each ZONE is a compound container (guarantees a clean,
+  //     tight column per zone regardless of how connected its nodes are).
+  //     High-priority invisible ordering edges chain the containers in declared
+  //     (trust) order so cycle-breaking reverses stray back-edges (auth→web),
+  //     not the ordering. Orthogonal routing; deterministic. No hand-coords. ———
+  async function layoutWithElk(D) {
+    const cmap = new Map(D.components.map((c) => [c.id, c]));
+    const zoneOrder = new Map(D.zones.map((z, i) => [z.id, i]));
+    for (const c of D.components) {
+      const longest = Math.max((c.label || "").length, (c.sub || "").length);
+      c.w = Math.max(150, Math.min(250, Math.round(longest * 7.1) + 26));
+      c.h = 50;
+    }
+    const byZone = new Map(D.zones.map((z) => [z.id, []]));
+    for (const c of D.components) if (byZone.has(c.zone)) byZone.get(c.zone).push(c);
+
+    // Only FORWARD/intra edges (zone(to) >= zone(from)) drive the layout — this
+    // removes cycles, so the zone containers layer in pure trust order. The few
+    // backward edges (auth→web, queue→orders) are excluded here and drawn later
+    // with a fallback elbow, so they still render on their flow.
+    const edgeSet = new Map();
+    for (const f of D.flows) for (const s of f.steps) {
+      if (s.from === s.to) continue;
+      const fi = zoneOrder.get(cmap.get(s.from)?.zone) ?? 0;
+      const ti = zoneOrder.get(cmap.get(s.to)?.zone) ?? 0;
+      if (ti < fi) continue; // backward — route via fallback, keep out of layout
+      const k = s.from + "->" + s.to;
+      if (!edgeSet.has(k)) edgeSet.set(k, { id: "e" + edgeSet.size, sources: [s.from], targets: [s.to] });
+    }
+
+    const containers = D.zones.map((z) => ({
+      id: "Z_" + z.id,
+      layoutOptions: { "elk.padding": "[top=30.0,left=18.0,bottom=18.0,right=18.0]", "elk.spacing.nodeNode": "16" },
+      children: (byZone.get(z.id) || []).map((c) => ({ id: c.id, width: c.w, height: c.h })),
+    })).filter((z) => z.children.length);
+
+    const graph = {
+      id: "root",
+      layoutOptions: {
+        "elk.algorithm": "layered",
+        "elk.direction": "RIGHT",
+        "elk.hierarchyHandling": "INCLUDE_CHILDREN",
+        "elk.edgeRouting": "ORTHOGONAL",
+        "elk.layered.spacing.nodeNodeBetweenLayers": "90",
+        "elk.spacing.nodeNode": "20",
+        "elk.spacing.componentComponent": "44",
+        "elk.layered.crossingMinimization.strategy": "LAYER_SWEEP",
+      },
+      children: containers,
+      edges: [...edgeSet.values()],
+    };
+
+    const res = await new ELK().layout(graph);
+    const PAD = 36;
+    const geom = {};
+    const addEdges = (edges, ox, oy) => {
+      for (const e of edges || []) {
+        const sec = e.sections && e.sections[0];
+        if (!sec) continue;
+        const pts = [[sec.startPoint.x, sec.startPoint.y], ...(sec.bendPoints || []).map((p) => [p.x, p.y]), [sec.endPoint.x, sec.endPoint.y]]
+          .map(([x, y]) => [x + ox, y + oy]);
+        geom[e.sources[0] + "->" + e.targets[0]] = pts;
+      }
+    };
+    addEdges(res.edges, PAD, PAD);
+
+    const zbox = [];
+    for (const cont of res.children || []) {
+      const z = D.zones.find((zz) => "Z_" + zz.id === cont.id);
+      const ox = (cont.x || 0) + PAD, oy = (cont.y || 0) + PAD;
+      zbox.push({ label: z.label, x: ox, y: oy, w: cont.width, h: cont.height });
+      for (const leaf of cont.children || []) {
+        const c = cmap.get(leaf.id);
+        if (c) { c.x = ox + (leaf.x || 0); c.y = oy + (leaf.y || 0); c.w = leaf.width; c.h = leaf.height; }
+      }
+      addEdges(cont.edges, ox, oy);
+    }
+    return { geom, CW: (res.width || 1200) + PAD * 2, CH: (res.height || 800) + PAD * 2, zbox };
+  }
+
+  // ——— C4 grouping: collapse the flat component graph to the chosen level.
+  //   Datastore/infra fan-out collapses into one container each; flows are
+  //   remapped through the grouping (internal hops drop out). This is the same
+  //   idea as Stoa's deriveC4() — "web → 27 tables" becomes "web → Database". ———
+  const COLLAPSE = {
+    data: { label: "Database", sub: "Postgres · all tables" },
+    infra: { label: "Cache / Queues / Index", sub: "redis · sqs · kafka · opensearch · blob" },
+  };
+  function keyOf(c) {
+    if (!c) return null;
+    if (level === "component") return c.id;
+    if (level === "context") return c.zone;
+    return COLLAPSE[c.zone] ? "grp_" + c.zone : c.id; // container
+  }
+  function viewDoc(D) {
+    const cById = new Map(D.components.map((c) => [c.id, c]));
+    const zoneLabel = new Map(D.zones.map((z) => [z.id, z.label]));
+    const groups = new Map();
+    for (const c of D.components) {
+      const k = keyOf(c);
+      if (!groups.has(k)) groups.set(k, { id: k, members: [], zone: c.zone });
+      groups.get(k).members.push(c);
+    }
+    const components = [...groups.values()].map((g) => {
+      const grouped = g.members.length > 1;
+      if (level === "context") {
+        return { id: g.id, label: zoneLabel.get(g.id) || g.id, sub: g.members.length + " components", zone: g.id, _members: g.members, _group: grouped };
+      }
+      if (level === "container" && COLLAPSE[g.zone]) {
+        const cfg = COLLAPSE[g.zone];
+        return { id: g.id, label: cfg.label, sub: cfg.sub, zone: g.zone, _members: g.members, _group: grouped };
+      }
+      const c = g.members[0];
+      return { id: c.id, label: c.label, sub: c.sub, zone: c.zone, _members: [c], _group: false };
+    });
+    const flows = D.flows.map((f) => {
+      const steps = [];
+      for (const s of f.steps) {
+        const from = keyOf(cById.get(s.from)), to = keyOf(cById.get(s.to));
+        if (!from || !to || from === to) continue;
+        steps.push({ ...s, from, to });
+      }
+      return { ...f, steps };
+    }).filter((f) => f.steps.length);
+    return { app: D.app, zones: D.zones, components, flows, _cById: cById };
+  }
+
+  async function buildAtlas() {
+    flow = null; stepIdx = 0;
+    closeDrill();
+    const V = viewDoc(DATA); VIEW = V;
+    comps = new Map(V.components.map((c) => [c.id, c]));
+    laying.style.display = "flex";
+    const t0 = performance.now();
+    const L = await layoutWithElk(V);
+    const ms = Math.round(performance.now() - t0);
+    laying.style.display = "none";
+    EDGE_GEOM = L.geom; CANVAS_W = L.CW; CANVAS_H = L.CH;
+
+    [...canvas.querySelectorAll(".zone, .node")].forEach((n) => n.remove());
+    wires.innerHTML = "";
+    canvas.style.width = CANVAS_W + "px"; canvas.style.height = CANVAS_H + "px";
+    wires.setAttribute("viewBox", `0 0 ${CANVAS_W} ${CANVAS_H}`);
+    wires.setAttribute("width", CANVAS_W); wires.setAttribute("height", CANVAS_H);
+
+    if (level !== "context") for (const z of L.zbox) {
+      const d = el("div", "zone");
+      Object.assign(d.style, { left: z.x + "px", top: z.y + "px", width: z.w + "px", height: z.h + "px" });
+      d.innerHTML = `<span class="zlabel">${esc(z.label)}</span>`;
+      canvas.appendChild(d);
+    }
+    for (const c of V.components) {
+      const d = el("div", "node" + (c._group ? " group" : "")); d.id = "node-" + c.id;
+      Object.assign(d.style, { left: c.x + "px", top: c.y + "px", width: c.w + "px", height: c.h + "px" });
+      d.innerHTML = `<div class="nlabel">${esc(c.label)}${c._group ? `<span class="ncount">${c._members.length}</span>` : ""}</div><div class="nsub">${esc(c.sub)}</div>`;
+      d.addEventListener("click", () => (c._group ? openDrill(c) : onNodeClick(c.id)));
+      canvas.appendChild(d);
+    }
+
+    const lvlName = level.charAt(0).toUpperCase() + level.slice(1);
+    document.getElementById("legend").innerHTML = Object.entries(KIND_COLOR)
+      .map(([k, col]) => `<span><i style="background:${col}"></i>${k}</span>`).join("")
+      + `<span style="margin-left:10px">· ${lvlName} · ${V.components.length} nodes · ELK ${ms}ms · click a ▸ container to drill in</span>`;
+
+    side.innerHTML = "";
+    const sections = [...new Set(V.flows.map((f) => f.section || "FLOWS"))];
+    for (const s of sections) {
+      side.appendChild(Object.assign(el("div", "section"), { textContent: s }));
+      for (const f of V.flows.filter((x) => (x.section || "FLOWS") === s)) {
+        const b = el("button", "flow-btn"); b.id = "fbtn-" + f.id;
+        b.innerHTML = `<div class="t">${esc(f.title)}</div><div class="d">${esc(f.blurb)}</div>`;
+        b.addEventListener("click", () => selectFlow(f.id));
+        side.appendChild(b);
+      }
+    }
+    rescale();
+    if (V.flows.length) selectFlow(V.flows[0].id);
+  }
+
+  let zoomMode = "fit";
+  function rescale() {
+    if (!CANVAS_W) return;
+    const fit = Math.min(1, (stage.clientWidth - 24) / CANVAS_W);
+    const scale = zoomMode === "full" ? 1 : fit;
+    canvas.style.transform = `scale(${scale})`;
+    canvas.style.marginBottom = -(CANVAS_H * (1 - scale)) + "px";
+  }
+  window.addEventListener("resize", rescale);
+  document.getElementById("zoomBtn").addEventListener("click", () => {
+    zoomMode = zoomMode === "fit" ? "full" : "fit";
+    document.getElementById("zoomBtn").textContent = zoomMode === "fit" ? "Fit ⤢" : "100%";
+    rescale();
+  });
+
+  function selectFlow(id, step = 0) {
+    flow = VIEW.flows.find((f) => f.id === id); stepIdx = step;
+    document.querySelectorAll(".flow-btn").forEach((b) => b.classList.toggle("active", b.id === "fbtn-" + id));
+    renderWires(); renderPanel();
+  }
+  function setStep(i) { stepIdx = Math.max(0, Math.min(flow.steps.length - 1, i)); renderWires(); renderPanelActive(); }
+
+  // Edge geometry comes from ELK; duplicates on a pair get a small perpendicular nudge,
+  // self-loops are synthesized off the node's right edge (ELK edges exclude them).
+  function routeStep(step, lane) {
+    const a = comps.get(step.from), b = comps.get(step.to);
+    if (!a || !b) return null;
+    if (step.from === step.to) {
+      const x = a.x + a.w, y = a.y + a.h / 2 + lane * 6, r = 30 + lane * 12;
+      return [[x, y - 9 - lane * 7], [x + r, y - 9 - lane * 7], [x + r, y + 13 + lane * 7], [x, y + 13 + lane * 7]];
+    }
+    const base = EDGE_GEOM[step.from + "->" + step.to];
+    if (base) return lane ? base.map((p, i) => (i === 0 || i === base.length - 1) ? p : [p[0], p[1] + lane * 7]) : base;
+    return fallbackElbow(a, b, lane); // backward edges (excluded from ELK layout)
+  }
+  // Simple orthogonal elbow between two boxes — used only for the few backward
+  // edges ELK didn't route (e.g. auth→web, queue→orders).
+  function fallbackElbow(a, b, lane) {
+    const anchor = (c, side) => side === "R" ? [c.x + c.w, c.y + c.h / 2 + lane * 10]
+      : side === "L" ? [c.x, c.y + c.h / 2 + lane * 10]
+      : side === "T" ? [c.x + c.w / 2 + lane * 10, c.y] : [c.x + c.w / 2 + lane * 10, c.y + c.h];
+    const dx = (b.x + b.w / 2) - (a.x + a.w / 2), dy = (b.y + b.h / 2) - (a.y + a.h / 2);
+    if (Math.abs(dx) >= Math.abs(dy)) {
+      const [sx, sy] = anchor(a, dx > 0 ? "R" : "L"), [tx, ty] = anchor(b, dx > 0 ? "L" : "R");
+      const mx = (sx + tx) / 2 + lane * 12;
+      return [[sx, sy], [mx, sy], [mx, ty], [tx, ty]];
+    }
+    const [sx, sy] = anchor(a, dy > 0 ? "B" : "T"), [tx, ty] = anchor(b, dy > 0 ? "T" : "B");
+    const my = (sy + ty) / 2 + lane * 12;
+    return [[sx, sy], [sx, my], [tx, my], [tx, ty]];
+  }
+  const d = (pts) => "M" + pts.map((p) => p.join(",")).join(" L");
+  function arrowAt(pts, color, cls) {
+    const [x2, y2] = pts[pts.length - 1], [x1, y1] = pts[pts.length - 2];
+    const ang = Math.atan2(y2 - y1, x2 - x1), s = 7;
+    const p = (t) => [x2 - s * Math.cos(ang - t), y2 - s * Math.sin(ang - t)].join(",");
+    return svgEl("path", { d: `M${x2},${y2} L${p(0.45)} L${p(-0.45)} Z`, fill: color, class: "arrowhead " + cls });
+  }
+  function midpoint(pts) {
+    let L = 0; const seg = [];
+    for (let i = 1; i < pts.length; i++) { const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push(l); L += l; }
+    let t = L / 2;
+    for (let i = 1; i < pts.length; i++) {
+      if (t <= seg[i - 1]) { const f = seg[i - 1] ? t / seg[i - 1] : 0;
+        return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * f, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * f]; }
+      t -= seg[i - 1];
+    }
+    return pts[Math.floor(pts.length / 2)];
+  }
+
+  function renderWires() {
+    wires.innerHTML = "";
+    document.querySelectorAll(".node").forEach((n) => n.classList.remove("dim", "hot"));
+    if (!flow) return;
+    const involved = new Set();
+    flow.steps.forEach((s) => { involved.add(s.from); involved.add(s.to); });
+    document.querySelectorAll(".node").forEach((n) => { if (!involved.has(n.id.slice(5))) n.classList.add("dim"); });
+    const act = flow.steps[stepIdx];
+    if (act) { document.getElementById("node-" + act.from)?.classList.add("hot"); document.getElementById("node-" + act.to)?.classList.add("hot"); }
+
+    const laneCount = {};
+    flow.steps.forEach((s, i) => { const key = [s.from, s.to].sort().join("|"); s._lane = (laneCount[key] = (laneCount[key] ?? -1) + 1); s._i = i; });
+
+    const order = flow.steps.slice().sort((a, b) => (a._i === stepIdx) - (b._i === stepIdx));
+    for (const s of order) {
+      const pts = routeStep(s, s._lane); if (!pts) continue;
+      const on = s._i === stepIdx;
+      const color = on ? cssVar("--accent") : (KIND_COLOR[s.kind] || "#999");
+      const path = svgEl("path", { d: d(pts), stroke: color, class: "edge " + (on ? "active-step" : "faded") });
+      path.style.pointerEvents = "stroke"; path.style.cursor = "pointer";
+      path.addEventListener("click", () => setStep(s._i));
+      wires.appendChild(path);
+      wires.appendChild(arrowAt(pts, color, on ? "" : "faded"));
+      const [mx, my] = midpoint(pts);
+      const g = svgEl("g", { class: "badge" + (on ? " on" : "") });
+      const circ = svgEl("circle", { cx: mx, cy: my, r: 10.5, stroke: color });
+      const txt = svgEl("text", { x: mx, y: my, fill: on ? cssVar("--accent-ink") : color });
+      txt.textContent = s._i + 1;
+      g.appendChild(circ); g.appendChild(txt);
+      g.addEventListener("click", () => setStep(s._i));
+      wires.appendChild(g);
+    }
+  }
+
+  function renderPanel() {
+    const p = document.getElementById("panel");
+    if (!flow) { p.innerHTML = '<div class="empty">Select a flow on the left.</div>'; return; }
+    p.innerHTML = `<h2>${esc(flow.title)}</h2><p class="blurb">${esc(flow.blurb)}</p>
+      <div class="stepnav"><button id="prev">&larr; prev</button><button id="next">next &rarr;</button><span class="count" id="count"></span></div>
+      <div id="steps"></div>`;
+    p.querySelector("#prev").addEventListener("click", () => setStep(stepIdx - 1));
+    p.querySelector("#next").addEventListener("click", () => setStep(stepIdx + 1));
+    const box = p.querySelector("#steps");
+    flow.steps.forEach((s, i) => {
+      const from = comps.get(s.from)?.label ?? s.from, to = comps.get(s.to)?.label ?? s.to;
+      const card = el("div", "step-card"); card.id = "card-" + i;
+      card.innerHTML = `<div class="step-head"><div class="step-num">${i + 1}</div>
+          <div class="step-route">${esc(from)} <span class="arr">&rarr;</span> ${esc(to)}</div>
+          <span class="step-kind" style="background:${KIND_COLOR[s.kind] || "#999"}">${esc(s.kind)}</span></div>
+        <div class="step-title">${esc(s.title)}</div><div class="step-body">${esc(s.body)}</div>
+        ${s.code ? `<div class="step-code">${esc(s.code)}</div>` : ""}
+        ${s.sources?.length ? `<div class="step-src">${s.sources.map((x) => `<span>${esc(x)}</span>`).join("")}</div>` : ""}`;
+      card.addEventListener("click", () => setStep(i));
+      box.appendChild(card);
+    });
+    renderPanelActive();
+  }
+  function renderPanelActive() {
+    if (!flow) return;
+    document.getElementById("count").textContent = `step ${stepIdx + 1} / ${flow.steps.length}`;
+    document.getElementById("prev").disabled = stepIdx === 0;
+    document.getElementById("next").disabled = stepIdx === flow.steps.length - 1;
+    flow.steps.forEach((_, i) => { const c = document.getElementById("card-" + i); c.classList.toggle("on", i === stepIdx); c.classList.toggle("dimmed", i !== stepIdx); });
+    document.getElementById("card-" + stepIdx)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+  function onNodeClick(id) { if (!flow) return; const i = flow.steps.findIndex((s) => s.from === id || s.to === id); if (i >= 0) setStep(i); }
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { closeDrill(); return; }
+    if (!flow) return;
+    if (e.key === "ArrowRight") { setStep(stepIdx + 1); e.preventDefault(); }
+    if (e.key === "ArrowLeft") { setStep(stepIdx - 1); e.preventDefault(); }
+  });
+
+  // ——— C4 drill-in: click a collapsed container → list its members + who
+  //     reads/writes each (derived from the full component-level flows). ———
+  function openDrill(node) {
+    closeDrill();
+    const orig = VIEW._cById;
+    const labelOf = (id) => orig.get(id)?.label || id;
+    const readers = new Map(node._members.map((m) => [m.id, new Set()]));
+    for (const f of DATA.flows) for (const s of f.steps) {
+      if (readers.has(s.to)) readers.get(s.to).add(labelOf(s.from));
+    }
+    const rows = node._members.map((m) => {
+      const rs = [...readers.get(m.id)];
+      return `<div class="drill-row"><div><b>${esc(m.label)}</b> <span class="drill-sub">${esc(m.sub || "")}</span></div>
+        <div class="drill-io">${rs.length ? "read/written by " + esc(rs.slice(0, 8).join(", ")) : "no flow touches it (dead / schema-only)"}</div></div>`;
+    }).join("");
+    const ov = el("div", "drill-ov"); ov.id = "drillOv";
+    ov.innerHTML = `<div class="drill-card">
+      <div class="drill-head"><div><b>${esc(node.label)}</b> <span class="drill-sub">· ${node._members.length} components</span></div>
+      <button class="drill-x" id="drillX" title="Close (Esc)">✕</button></div>
+      <div class="drill-body">${rows}</div>
+      <div class="drill-foot">C4 drill-in — the container's members and who reads/writes each, from the flows.</div></div>`;
+    ov.addEventListener("click", (e) => { if (e.target === ov) closeDrill(); });
+    document.body.appendChild(ov);
+    document.getElementById("drillX").addEventListener("click", closeDrill);
+  }
+  function closeDrill() { document.getElementById("drillOv")?.remove(); }
+
+  function el(tag, cls) { const n = document.createElement(tag); if (cls) n.className = cls; return n; }
+  function svgEl(tag, attrs) { const n = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); return n; }
+  function esc(s) { return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+
+  const want = new URLSearchParams(location.search).get("repo");
+  await loadAtlas(want ?? MANIFEST.atlases[0]?.id, false);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1669 @@
+{
+  "app": "ShopStack (large sample)",
+  "subtitle": "~65 components · auto-laid-out by ELK · no hand-coordinates",
+  "generated": "Synthetic reference app for stress-testing auto-layout. Not a real codebase; component and flow bodies are generated.",
+  "zones": [
+    {
+      "id": "client",
+      "label": "CLIENTS / BROWSER"
+    },
+    {
+      "id": "edge",
+      "label": "EDGE"
+    },
+    {
+      "id": "services",
+      "label": "SERVICES"
+    },
+    {
+      "id": "data",
+      "label": "DATA (POSTGRES)"
+    },
+    {
+      "id": "infra",
+      "label": "CACHE / QUEUES / INDEX"
+    },
+    {
+      "id": "external",
+      "label": "EXTERNAL SERVICES"
+    }
+  ],
+  "components": [
+    {
+      "id": "web",
+      "label": "Web App",
+      "sub": "next.js spa",
+      "zone": "client"
+    },
+    {
+      "id": "mobile",
+      "label": "Mobile App",
+      "sub": "react-native",
+      "zone": "client"
+    },
+    {
+      "id": "admin",
+      "label": "Admin Console",
+      "sub": "internal ui",
+      "zone": "client"
+    },
+    {
+      "id": "partner",
+      "label": "Partner Portal",
+      "sub": "b2b ui",
+      "zone": "client"
+    },
+    {
+      "id": "gateway",
+      "label": "API Gateway",
+      "sub": "kong · authz",
+      "zone": "edge"
+    },
+    {
+      "id": "cdn",
+      "label": "CDN",
+      "sub": "static + media",
+      "zone": "edge"
+    },
+    {
+      "id": "lb",
+      "label": "Load Balancer",
+      "sub": "l7 · tls",
+      "zone": "edge"
+    },
+    {
+      "id": "auth",
+      "label": "auth-svc",
+      "sub": "sessions + jwt",
+      "zone": "services"
+    },
+    {
+      "id": "users",
+      "label": "user-svc",
+      "sub": "profiles",
+      "zone": "services"
+    },
+    {
+      "id": "orders",
+      "label": "order-svc",
+      "sub": "order lifecycle",
+      "zone": "services"
+    },
+    {
+      "id": "catalog",
+      "label": "catalog-svc",
+      "sub": "products",
+      "zone": "services"
+    },
+    {
+      "id": "payments",
+      "label": "payment-svc",
+      "sub": "charges",
+      "zone": "services"
+    },
+    {
+      "id": "inventory",
+      "label": "inventory-svc",
+      "sub": "stock",
+      "zone": "services"
+    },
+    {
+      "id": "notify",
+      "label": "notify-svc",
+      "sub": "email/sms",
+      "zone": "services"
+    },
+    {
+      "id": "search",
+      "label": "search-svc",
+      "sub": "query api",
+      "zone": "services"
+    },
+    {
+      "id": "media",
+      "label": "media-svc",
+      "sub": "uploads",
+      "zone": "services"
+    },
+    {
+      "id": "analytics",
+      "label": "analytics-svc",
+      "sub": "events",
+      "zone": "services"
+    },
+    {
+      "id": "billing",
+      "label": "billing-svc",
+      "sub": "invoices",
+      "zone": "services"
+    },
+    {
+      "id": "shipping",
+      "label": "shipping-svc",
+      "sub": "labels",
+      "zone": "services"
+    },
+    {
+      "id": "reviews",
+      "label": "review-svc",
+      "sub": "ratings",
+      "zone": "services"
+    },
+    {
+      "id": "recs",
+      "label": "reco-svc",
+      "sub": "recommend",
+      "zone": "services"
+    },
+    {
+      "id": "fraud",
+      "label": "fraud-svc",
+      "sub": "risk score",
+      "zone": "services"
+    },
+    {
+      "id": "t_users",
+      "label": "users",
+      "sub": "table",
+      "zone": "data"
+    },
+    {
+      "id": "t_sessions",
+      "label": "sessions",
+      "sub": "table",
+      "zone": "data"
+    },
+    {
+      "id": "t_profiles",
+      "label": "profiles",
+      "sub": "table",
+      "zone": "data"
+    },
+    {
+      "id": "t_orders",
+      "label": "orders",
+      "sub": "table",
+      "zone": "data"
+    },
+    {
+      "id": "t_order_items",
+      "label": "order_items",
+      "sub": "table",
+      "zone": "data"
+    },
+    {
+      "id": "t_products",
+      "label": "products",
+      "sub": "table",
+      "zone": "data"
+    },
+    {
+      "id": "t_variants",
+      "label": "product_variants",
+      "sub": "table",
+      "zone": "data"
+    },
+    {
+      "id": "t_categories",
+      "label": "categories",
+      "sub": "table",
+      "zone": "data"
+    },
+    {
+      "id": "t_inventory",
+      "label": "inventory",
+      "sub": "table",
+      "zone": "data"
+    },
+    {
+      "id": "t_warehouses",
+      "label": "warehouses",
+      "sub": "table",
+      "zone": "data"
+    },
+    {
+      "id": "t_payments",
+      "label": "payments",
+      "sub": "table",
+      "zone": "data"
+    },
+    {
+      "id": "t_invoices",
+      "label": "invoices",
+      "sub": "table",
+      "zone": "data"
+    },
+    {
+      "id": "t_shipments",
+      "label": "shipments",
+      "sub": "table",
+      "zone": "data"
+    },
+    {
+      "id": "t_addresses",
+      "label": "addresses",
+      "sub": "table",
+      "zone": "data"
+    },
+    {
+      "id": "t_refunds",
+      "label": "refunds",
+      "sub": "table",
+      "zone": "data"
+    },
+    {
+      "id": "t_carts",
+      "label": "carts",
+      "sub": "table",
+      "zone": "data"
+    },
+    {
+      "id": "t_cart_items",
+      "label": "cart_items",
+      "sub": "table",
+      "zone": "data"
+    },
+    {
+      "id": "t_wishlists",
+      "label": "wishlists",
+      "sub": "table",
+      "zone": "data"
+    },
+    {
+      "id": "t_reviews",
+      "label": "reviews",
+      "sub": "table",
+      "zone": "data"
+    },
+    {
+      "id": "t_coupons",
+      "label": "coupons",
+      "sub": "table",
+      "zone": "data"
+    },
+    {
+      "id": "t_promotions",
+      "label": "promotions",
+      "sub": "table",
+      "zone": "data"
+    },
+    {
+      "id": "t_ledger",
+      "label": "ledger",
+      "sub": "table",
+      "zone": "data"
+    },
+    {
+      "id": "t_audit",
+      "label": "audit_log",
+      "sub": "table",
+      "zone": "data"
+    },
+    {
+      "id": "t_apikeys",
+      "label": "api_keys",
+      "sub": "table",
+      "zone": "data"
+    },
+    {
+      "id": "t_webhooks",
+      "label": "webhooks_out",
+      "sub": "table",
+      "zone": "data"
+    },
+    {
+      "id": "t_notif_log",
+      "label": "notifications_log",
+      "sub": "table",
+      "zone": "data"
+    },
+    {
+      "id": "redis",
+      "label": "redis",
+      "sub": "cache",
+      "zone": "infra"
+    },
+    {
+      "id": "orderq",
+      "label": "order-queue",
+      "sub": "sqs",
+      "zone": "infra"
+    },
+    {
+      "id": "eventbus",
+      "label": "event-bus",
+      "sub": "kafka",
+      "zone": "infra"
+    },
+    {
+      "id": "searchidx",
+      "label": "search-index",
+      "sub": "opensearch",
+      "zone": "infra"
+    },
+    {
+      "id": "blob",
+      "label": "blob-store",
+      "sub": "object store",
+      "zone": "infra"
+    },
+    {
+      "id": "dlq",
+      "label": "dead-letter-q",
+      "sub": "sqs dlq",
+      "zone": "infra"
+    },
+    {
+      "id": "stripe",
+      "label": "Stripe",
+      "sub": "api.stripe.com",
+      "zone": "external"
+    },
+    {
+      "id": "sendgrid",
+      "label": "SendGrid",
+      "sub": "email api",
+      "zone": "external"
+    },
+    {
+      "id": "twilio",
+      "label": "Twilio",
+      "sub": "sms api",
+      "zone": "external"
+    },
+    {
+      "id": "s3",
+      "label": "AWS S3",
+      "sub": "media bucket",
+      "zone": "external"
+    },
+    {
+      "id": "algolia",
+      "label": "Algolia",
+      "sub": "search saas",
+      "zone": "external"
+    },
+    {
+      "id": "ses",
+      "label": "AWS SES",
+      "sub": "email",
+      "zone": "external"
+    },
+    {
+      "id": "fedex",
+      "label": "FedEx",
+      "sub": "rates api",
+      "zone": "external"
+    },
+    {
+      "id": "segment",
+      "label": "Segment",
+      "sub": "cdp",
+      "zone": "external"
+    },
+    {
+      "id": "sentry",
+      "label": "Sentry",
+      "sub": "errors",
+      "zone": "external"
+    },
+    {
+      "id": "t_search_queries",
+      "label": "search_queries",
+      "sub": "table",
+      "zone": "data"
+    },
+    {
+      "id": "webhooks_out_emit",
+      "label": "webhooks-emitter",
+      "sub": "outbox worker",
+      "zone": "services"
+    }
+  ],
+  "flows": [
+    {
+      "id": "sign-in",
+      "section": "Account",
+      "title": "Sign in",
+      "blurb": "Browser authenticates and loads the profile.",
+      "steps": [
+        {
+          "from": "web",
+          "to": "gateway",
+          "kind": "HTTPS",
+          "title": "POST /login",
+          "body": "POST /login. Web App calls API Gateway. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await fetch('gateway', { headers: { authorization: bearer } })",
+          "sources": [
+            "services/web.ts",
+            "services/gateway.ts"
+          ]
+        },
+        {
+          "from": "gateway",
+          "to": "auth",
+          "kind": "HTTPS",
+          "title": "route to auth-svc",
+          "body": "route to auth-svc. API Gateway calls auth-svc. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await fetch('auth', { headers: { authorization: bearer } })",
+          "sources": [
+            "services/gateway.ts",
+            "services/auth.ts"
+          ]
+        },
+        {
+          "from": "auth",
+          "to": "t_users",
+          "kind": "SQL",
+          "title": "look up user",
+          "body": "look up user. auth-svc reads/writes users. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "SELECT * FROM users WHERE id = $1",
+          "sources": [
+            "services/auth.ts"
+          ]
+        },
+        {
+          "from": "auth",
+          "to": "t_sessions",
+          "kind": "SQL",
+          "title": "create session",
+          "body": "create session. auth-svc reads/writes sessions. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "SELECT * FROM sessions WHERE id = $1",
+          "sources": [
+            "services/auth.ts"
+          ]
+        },
+        {
+          "from": "auth",
+          "to": "redis",
+          "kind": "STORAGE",
+          "title": "cache session",
+          "body": "cache session. auth-svc stores in redis. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await redis.put(key, bytes)",
+          "sources": [
+            "services/auth.ts",
+            "services/redis.ts"
+          ]
+        },
+        {
+          "from": "auth",
+          "to": "web",
+          "kind": "AUTH",
+          "title": "return JWT",
+          "body": "return JWT. auth-svc verifies with Web App. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "const user = await web.verify(token) // 401 if invalid",
+          "sources": [
+            "services/auth.ts",
+            "services/web.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sign-up",
+      "section": "Account",
+      "title": "Register a new user",
+      "blurb": "Create account + welcome email.",
+      "steps": [
+        {
+          "from": "web",
+          "to": "gateway",
+          "kind": "HTTPS",
+          "title": "POST /signup",
+          "body": "POST /signup. Web App calls API Gateway. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await fetch('gateway', { headers: { authorization: bearer } })",
+          "sources": [
+            "services/web.ts",
+            "services/gateway.ts"
+          ]
+        },
+        {
+          "from": "gateway",
+          "to": "users",
+          "kind": "HTTPS",
+          "title": "route to user-svc",
+          "body": "route to user-svc. API Gateway calls user-svc. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await fetch('users', { headers: { authorization: bearer } })",
+          "sources": [
+            "services/gateway.ts",
+            "services/users.ts"
+          ]
+        },
+        {
+          "from": "users",
+          "to": "t_users",
+          "kind": "SQL",
+          "title": "insert user",
+          "body": "insert user. user-svc reads/writes users. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "SELECT * FROM users WHERE id = $1",
+          "sources": [
+            "services/users.ts"
+          ]
+        },
+        {
+          "from": "users",
+          "to": "t_profiles",
+          "kind": "SQL",
+          "title": "insert profile",
+          "body": "insert profile. user-svc reads/writes profiles. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "SELECT * FROM profiles WHERE id = $1",
+          "sources": [
+            "services/users.ts"
+          ]
+        },
+        {
+          "from": "users",
+          "to": "eventbus",
+          "kind": "QUEUE",
+          "title": "emit user.created",
+          "body": "emit user.created. user-svc enqueues to event-bus. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await eventbus.send({ type, payload })",
+          "sources": [
+            "services/users.ts",
+            "services/eventbus.ts"
+          ]
+        },
+        {
+          "from": "eventbus",
+          "to": "notify",
+          "kind": "QUEUE",
+          "title": "consume",
+          "body": "consume. event-bus enqueues to notify-svc. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await notify.send({ type, payload })",
+          "sources": [
+            "services/eventbus.ts",
+            "services/notify.ts"
+          ]
+        },
+        {
+          "from": "notify",
+          "to": "sendgrid",
+          "kind": "HTTPS",
+          "title": "send welcome",
+          "body": "send welcome. notify-svc calls SendGrid. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await fetch('sendgrid', { headers: { authorization: bearer } })",
+          "sources": [
+            "services/notify.ts",
+            "services/sendgrid.ts"
+          ]
+        },
+        {
+          "from": "notify",
+          "to": "t_notif_log",
+          "kind": "SQL",
+          "title": "log send",
+          "body": "log send. notify-svc reads/writes notifications_log. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "SELECT * FROM notifications_log WHERE id = $1",
+          "sources": [
+            "services/notify.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "browse",
+      "section": "Shopping",
+      "title": "Browse catalog",
+      "blurb": "Category + product listing, cache-first.",
+      "steps": [
+        {
+          "from": "web",
+          "to": "cdn",
+          "kind": "HTTPS",
+          "title": "GET page shell",
+          "body": "GET page shell. Web App calls CDN. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await fetch('cdn', { headers: { authorization: bearer } })",
+          "sources": [
+            "services/web.ts",
+            "services/cdn.ts"
+          ]
+        },
+        {
+          "from": "web",
+          "to": "gateway",
+          "kind": "HTTPS",
+          "title": "GET /products",
+          "body": "GET /products. Web App calls API Gateway. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await fetch('gateway', { headers: { authorization: bearer } })",
+          "sources": [
+            "services/web.ts",
+            "services/gateway.ts"
+          ]
+        },
+        {
+          "from": "gateway",
+          "to": "catalog",
+          "kind": "HTTPS",
+          "title": "route",
+          "body": "route. API Gateway calls catalog-svc. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await fetch('catalog', { headers: { authorization: bearer } })",
+          "sources": [
+            "services/gateway.ts",
+            "services/catalog.ts"
+          ]
+        },
+        {
+          "from": "catalog",
+          "to": "redis",
+          "kind": "STORAGE",
+          "title": "cache read",
+          "body": "cache read. catalog-svc stores in redis. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await redis.put(key, bytes)",
+          "sources": [
+            "services/catalog.ts",
+            "services/redis.ts"
+          ]
+        },
+        {
+          "from": "catalog",
+          "to": "t_products",
+          "kind": "SQL",
+          "title": "load products",
+          "body": "load products. catalog-svc reads/writes products. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "SELECT * FROM products WHERE id = $1",
+          "sources": [
+            "services/catalog.ts"
+          ]
+        },
+        {
+          "from": "catalog",
+          "to": "t_categories",
+          "kind": "SQL",
+          "title": "load categories",
+          "body": "load categories. catalog-svc reads/writes categories. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "SELECT * FROM categories WHERE id = $1",
+          "sources": [
+            "services/catalog.ts"
+          ]
+        },
+        {
+          "from": "catalog",
+          "to": "t_variants",
+          "kind": "SQL",
+          "title": "load variants",
+          "body": "load variants. catalog-svc reads/writes product_variants. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "SELECT * FROM product_variants WHERE id = $1",
+          "sources": [
+            "services/catalog.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "search",
+      "section": "Shopping",
+      "title": "Search products",
+      "blurb": "Full-text search via the index.",
+      "steps": [
+        {
+          "from": "web",
+          "to": "gateway",
+          "kind": "HTTPS",
+          "title": "GET /search?q",
+          "body": "GET /search?q. Web App calls API Gateway. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await fetch('gateway', { headers: { authorization: bearer } })",
+          "sources": [
+            "services/web.ts",
+            "services/gateway.ts"
+          ]
+        },
+        {
+          "from": "gateway",
+          "to": "search",
+          "kind": "HTTPS",
+          "title": "route",
+          "body": "route. API Gateway calls search-svc. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await fetch('search', { headers: { authorization: bearer } })",
+          "sources": [
+            "services/gateway.ts",
+            "services/search.ts"
+          ]
+        },
+        {
+          "from": "search",
+          "to": "searchidx",
+          "kind": "HTTPS",
+          "title": "query index",
+          "body": "query index. search-svc calls search-index. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await fetch('searchidx', { headers: { authorization: bearer } })",
+          "sources": [
+            "services/search.ts",
+            "services/searchidx.ts"
+          ]
+        },
+        {
+          "from": "search",
+          "to": "algolia",
+          "kind": "HTTPS",
+          "title": "fallback saas",
+          "body": "fallback saas. search-svc calls Algolia. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await fetch('algolia', { headers: { authorization: bearer } })",
+          "sources": [
+            "services/search.ts",
+            "services/algolia.ts"
+          ]
+        },
+        {
+          "from": "search",
+          "to": "t_search_queries",
+          "kind": "SQL",
+          "title": "log query",
+          "body": "log query. search-svc reads/writes t_search_queries. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "SELECT * FROM ? WHERE id = $1",
+          "sources": [
+            "services/search.ts"
+          ]
+        },
+        {
+          "from": "search",
+          "to": "analytics",
+          "kind": "QUEUE",
+          "title": "emit search",
+          "body": "emit search. search-svc enqueues to analytics-svc. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await analytics.send({ type, payload })",
+          "sources": [
+            "services/search.ts",
+            "services/analytics.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "add-cart",
+      "section": "Shopping",
+      "title": "Add to cart",
+      "blurb": "Mutate the cart, check stock.",
+      "steps": [
+        {
+          "from": "web",
+          "to": "gateway",
+          "kind": "HTTPS",
+          "title": "POST /cart",
+          "body": "POST /cart. Web App calls API Gateway. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await fetch('gateway', { headers: { authorization: bearer } })",
+          "sources": [
+            "services/web.ts",
+            "services/gateway.ts"
+          ]
+        },
+        {
+          "from": "gateway",
+          "to": "orders",
+          "kind": "HTTPS",
+          "title": "route",
+          "body": "route. API Gateway calls order-svc. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await fetch('orders', { headers: { authorization: bearer } })",
+          "sources": [
+            "services/gateway.ts",
+            "services/orders.ts"
+          ]
+        },
+        {
+          "from": "orders",
+          "to": "t_carts",
+          "kind": "SQL",
+          "title": "upsert cart",
+          "body": "upsert cart. order-svc reads/writes carts. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "SELECT * FROM carts WHERE id = $1",
+          "sources": [
+            "services/orders.ts"
+          ]
+        },
+        {
+          "from": "orders",
+          "to": "t_cart_items",
+          "kind": "SQL",
+          "title": "insert item",
+          "body": "insert item. order-svc reads/writes cart_items. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "SELECT * FROM cart_items WHERE id = $1",
+          "sources": [
+            "services/orders.ts"
+          ]
+        },
+        {
+          "from": "orders",
+          "to": "inventory",
+          "kind": "HTTPS",
+          "title": "check stock",
+          "body": "check stock. order-svc calls inventory-svc. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await fetch('inventory', { headers: { authorization: bearer } })",
+          "sources": [
+            "services/orders.ts",
+            "services/inventory.ts"
+          ]
+        },
+        {
+          "from": "inventory",
+          "to": "t_inventory",
+          "kind": "SQL",
+          "title": "read stock",
+          "body": "read stock. inventory-svc reads/writes inventory. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "SELECT * FROM inventory WHERE id = $1",
+          "sources": [
+            "services/inventory.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "checkout",
+      "section": "Shopping",
+      "title": "Checkout & pay",
+      "blurb": "Place the order and charge the card.",
+      "steps": [
+        {
+          "from": "web",
+          "to": "gateway",
+          "kind": "HTTPS",
+          "title": "POST /checkout",
+          "body": "POST /checkout. Web App calls API Gateway. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await fetch('gateway', { headers: { authorization: bearer } })",
+          "sources": [
+            "services/web.ts",
+            "services/gateway.ts"
+          ]
+        },
+        {
+          "from": "gateway",
+          "to": "orders",
+          "kind": "HTTPS",
+          "title": "route",
+          "body": "route. API Gateway calls order-svc. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await fetch('orders', { headers: { authorization: bearer } })",
+          "sources": [
+            "services/gateway.ts",
+            "services/orders.ts"
+          ]
+        },
+        {
+          "from": "orders",
+          "to": "fraud",
+          "kind": "AI",
+          "title": "risk score",
+          "body": "risk score. order-svc scores via fraud-svc. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await fraud.rank(features)",
+          "sources": [
+            "services/orders.ts",
+            "services/fraud.ts"
+          ]
+        },
+        {
+          "from": "fraud",
+          "to": "t_ledger",
+          "kind": "SQL",
+          "title": "record score",
+          "body": "record score. fraud-svc reads/writes ledger. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "SELECT * FROM ledger WHERE id = $1",
+          "sources": [
+            "services/fraud.ts"
+          ]
+        },
+        {
+          "from": "orders",
+          "to": "t_orders",
+          "kind": "SQL",
+          "title": "insert order",
+          "body": "insert order. order-svc reads/writes orders. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "SELECT * FROM orders WHERE id = $1",
+          "sources": [
+            "services/orders.ts"
+          ]
+        },
+        {
+          "from": "orders",
+          "to": "t_order_items",
+          "kind": "SQL",
+          "title": "insert items",
+          "body": "insert items. order-svc reads/writes order_items. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "SELECT * FROM order_items WHERE id = $1",
+          "sources": [
+            "services/orders.ts"
+          ]
+        },
+        {
+          "from": "orders",
+          "to": "payments",
+          "kind": "HTTPS",
+          "title": "charge",
+          "body": "charge. order-svc calls payment-svc. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await fetch('payments', { headers: { authorization: bearer } })",
+          "sources": [
+            "services/orders.ts",
+            "services/payments.ts"
+          ]
+        },
+        {
+          "from": "payments",
+          "to": "stripe",
+          "kind": "HTTPS",
+          "title": "create charge",
+          "body": "create charge. payment-svc calls Stripe. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await fetch('stripe', { headers: { authorization: bearer } })",
+          "sources": [
+            "services/payments.ts",
+            "services/stripe.ts"
+          ]
+        },
+        {
+          "from": "payments",
+          "to": "t_payments",
+          "kind": "SQL",
+          "title": "record payment",
+          "body": "record payment. payment-svc reads/writes payments. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "SELECT * FROM payments WHERE id = $1",
+          "sources": [
+            "services/payments.ts"
+          ]
+        },
+        {
+          "from": "orders",
+          "to": "orderq",
+          "kind": "QUEUE",
+          "title": "enqueue fulfilment",
+          "body": "enqueue fulfilment. order-svc enqueues to order-queue. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await orderq.send({ type, payload })",
+          "sources": [
+            "services/orders.ts",
+            "services/orderq.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pay-webhook",
+      "section": "Payments",
+      "title": "Stripe payment webhook",
+      "blurb": "Async confirmation flips the order paid.",
+      "steps": [
+        {
+          "from": "stripe",
+          "to": "gateway",
+          "kind": "WEBHOOK",
+          "title": "POST /webhooks/stripe",
+          "body": "POST /webhooks/stripe. Stripe receives from API Gateway. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "verifySignature(req); // stripe -> gateway",
+          "sources": [
+            "services/stripe.ts",
+            "services/gateway.ts"
+          ]
+        },
+        {
+          "from": "gateway",
+          "to": "payments",
+          "kind": "HTTPS",
+          "title": "route",
+          "body": "route. API Gateway calls payment-svc. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await fetch('payments', { headers: { authorization: bearer } })",
+          "sources": [
+            "services/gateway.ts",
+            "services/payments.ts"
+          ]
+        },
+        {
+          "from": "payments",
+          "to": "payments",
+          "kind": "INTERNAL",
+          "title": "verify signature",
+          "body": "verify signature. payment-svc computes in payment-svc. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "// in-process work in payment-svc",
+          "sources": [
+            "services/payments.ts",
+            "services/payments.ts"
+          ]
+        },
+        {
+          "from": "payments",
+          "to": "t_payments",
+          "kind": "SQL",
+          "title": "mark paid",
+          "body": "mark paid. payment-svc reads/writes payments. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "SELECT * FROM payments WHERE id = $1",
+          "sources": [
+            "services/payments.ts"
+          ]
+        },
+        {
+          "from": "payments",
+          "to": "billing",
+          "kind": "HTTPS",
+          "title": "raise invoice",
+          "body": "raise invoice. payment-svc calls billing-svc. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await fetch('billing', { headers: { authorization: bearer } })",
+          "sources": [
+            "services/payments.ts",
+            "services/billing.ts"
+          ]
+        },
+        {
+          "from": "billing",
+          "to": "t_invoices",
+          "kind": "SQL",
+          "title": "insert invoice",
+          "body": "insert invoice. billing-svc reads/writes invoices. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "SELECT * FROM invoices WHERE id = $1",
+          "sources": [
+            "services/billing.ts"
+          ]
+        },
+        {
+          "from": "payments",
+          "to": "eventbus",
+          "kind": "QUEUE",
+          "title": "emit payment.succeeded",
+          "body": "emit payment.succeeded. payment-svc enqueues to event-bus. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await eventbus.send({ type, payload })",
+          "sources": [
+            "services/payments.ts",
+            "services/eventbus.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fulfil",
+      "section": "Fulfilment",
+      "title": "Fulfil an order",
+      "blurb": "Queue consumer reserves stock + ships.",
+      "steps": [
+        {
+          "from": "orderq",
+          "to": "orders",
+          "kind": "QUEUE",
+          "title": "dequeue",
+          "body": "dequeue. order-queue enqueues to order-svc. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await orders.send({ type, payload })",
+          "sources": [
+            "services/orderq.ts",
+            "services/orders.ts"
+          ]
+        },
+        {
+          "from": "orders",
+          "to": "inventory",
+          "kind": "HTTPS",
+          "title": "reserve",
+          "body": "reserve. order-svc calls inventory-svc. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await fetch('inventory', { headers: { authorization: bearer } })",
+          "sources": [
+            "services/orders.ts",
+            "services/inventory.ts"
+          ]
+        },
+        {
+          "from": "inventory",
+          "to": "t_inventory",
+          "kind": "SQL",
+          "title": "decrement",
+          "body": "decrement. inventory-svc reads/writes inventory. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "SELECT * FROM inventory WHERE id = $1",
+          "sources": [
+            "services/inventory.ts"
+          ]
+        },
+        {
+          "from": "inventory",
+          "to": "t_warehouses",
+          "kind": "SQL",
+          "title": "pick warehouse",
+          "body": "pick warehouse. inventory-svc reads/writes warehouses. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "SELECT * FROM warehouses WHERE id = $1",
+          "sources": [
+            "services/inventory.ts"
+          ]
+        },
+        {
+          "from": "orders",
+          "to": "shipping",
+          "kind": "HTTPS",
+          "title": "create label",
+          "body": "create label. order-svc calls shipping-svc. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await fetch('shipping', { headers: { authorization: bearer } })",
+          "sources": [
+            "services/orders.ts",
+            "services/shipping.ts"
+          ]
+        },
+        {
+          "from": "shipping",
+          "to": "fedex",
+          "kind": "HTTPS",
+          "title": "rate + label",
+          "body": "rate + label. shipping-svc calls FedEx. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await fetch('fedex', { headers: { authorization: bearer } })",
+          "sources": [
+            "services/shipping.ts",
+            "services/fedex.ts"
+          ]
+        },
+        {
+          "from": "shipping",
+          "to": "t_shipments",
+          "kind": "SQL",
+          "title": "insert shipment",
+          "body": "insert shipment. shipping-svc reads/writes shipments. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "SELECT * FROM shipments WHERE id = $1",
+          "sources": [
+            "services/shipping.ts"
+          ]
+        },
+        {
+          "from": "shipping",
+          "to": "dlq",
+          "kind": "QUEUE",
+          "title": "on failure",
+          "body": "on failure. shipping-svc enqueues to dead-letter-q. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await dlq.send({ type, payload })",
+          "sources": [
+            "services/shipping.ts",
+            "services/dlq.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "notify-ship",
+      "section": "Fulfilment",
+      "title": "Shipment notification",
+      "blurb": "Tell the customer it shipped.",
+      "steps": [
+        {
+          "from": "shipping",
+          "to": "eventbus",
+          "kind": "QUEUE",
+          "title": "emit shipped",
+          "body": "emit shipped. shipping-svc enqueues to event-bus. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await eventbus.send({ type, payload })",
+          "sources": [
+            "services/shipping.ts",
+            "services/eventbus.ts"
+          ]
+        },
+        {
+          "from": "eventbus",
+          "to": "notify",
+          "kind": "QUEUE",
+          "title": "consume",
+          "body": "consume. event-bus enqueues to notify-svc. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await notify.send({ type, payload })",
+          "sources": [
+            "services/eventbus.ts",
+            "services/notify.ts"
+          ]
+        },
+        {
+          "from": "notify",
+          "to": "users",
+          "kind": "HTTPS",
+          "title": "get contact",
+          "body": "get contact. notify-svc calls user-svc. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await fetch('users', { headers: { authorization: bearer } })",
+          "sources": [
+            "services/notify.ts",
+            "services/users.ts"
+          ]
+        },
+        {
+          "from": "users",
+          "to": "t_profiles",
+          "kind": "SQL",
+          "title": "read profile",
+          "body": "read profile. user-svc reads/writes profiles. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "SELECT * FROM profiles WHERE id = $1",
+          "sources": [
+            "services/users.ts"
+          ]
+        },
+        {
+          "from": "notify",
+          "to": "twilio",
+          "kind": "HTTPS",
+          "title": "send sms",
+          "body": "send sms. notify-svc calls Twilio. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await fetch('twilio', { headers: { authorization: bearer } })",
+          "sources": [
+            "services/notify.ts",
+            "services/twilio.ts"
+          ]
+        },
+        {
+          "from": "notify",
+          "to": "ses",
+          "kind": "HTTPS",
+          "title": "send email",
+          "body": "send email. notify-svc calls AWS SES. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await fetch('ses', { headers: { authorization: bearer } })",
+          "sources": [
+            "services/notify.ts",
+            "services/ses.ts"
+          ]
+        },
+        {
+          "from": "notify",
+          "to": "t_notif_log",
+          "kind": "SQL",
+          "title": "log",
+          "body": "log. notify-svc reads/writes notifications_log. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "SELECT * FROM notifications_log WHERE id = $1",
+          "sources": [
+            "services/notify.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "refund",
+      "section": "Payments",
+      "title": "Refund an order",
+      "blurb": "Admin issues a refund.",
+      "steps": [
+        {
+          "from": "admin",
+          "to": "gateway",
+          "kind": "HTTPS",
+          "title": "POST /refunds",
+          "body": "POST /refunds. Admin Console calls API Gateway. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await fetch('gateway', { headers: { authorization: bearer } })",
+          "sources": [
+            "services/admin.ts",
+            "services/gateway.ts"
+          ]
+        },
+        {
+          "from": "gateway",
+          "to": "payments",
+          "kind": "HTTPS",
+          "title": "route",
+          "body": "route. API Gateway calls payment-svc. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await fetch('payments', { headers: { authorization: bearer } })",
+          "sources": [
+            "services/gateway.ts",
+            "services/payments.ts"
+          ]
+        },
+        {
+          "from": "payments",
+          "to": "stripe",
+          "kind": "HTTPS",
+          "title": "create refund",
+          "body": "create refund. payment-svc calls Stripe. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await fetch('stripe', { headers: { authorization: bearer } })",
+          "sources": [
+            "services/payments.ts",
+            "services/stripe.ts"
+          ]
+        },
+        {
+          "from": "payments",
+          "to": "t_refunds",
+          "kind": "SQL",
+          "title": "insert refund",
+          "body": "insert refund. payment-svc reads/writes refunds. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "SELECT * FROM refunds WHERE id = $1",
+          "sources": [
+            "services/payments.ts"
+          ]
+        },
+        {
+          "from": "payments",
+          "to": "t_ledger",
+          "kind": "SQL",
+          "title": "ledger entry",
+          "body": "ledger entry. payment-svc reads/writes ledger. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "SELECT * FROM ledger WHERE id = $1",
+          "sources": [
+            "services/payments.ts"
+          ]
+        },
+        {
+          "from": "payments",
+          "to": "eventbus",
+          "kind": "QUEUE",
+          "title": "emit refunded",
+          "body": "emit refunded. payment-svc enqueues to event-bus. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await eventbus.send({ type, payload })",
+          "sources": [
+            "services/payments.ts",
+            "services/eventbus.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "section": "Engagement",
+      "title": "Post a review",
+      "blurb": "Customer reviews a purchased product.",
+      "steps": [
+        {
+          "from": "mobile",
+          "to": "gateway",
+          "kind": "HTTPS",
+          "title": "POST /reviews",
+          "body": "POST /reviews. Mobile App calls API Gateway. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await fetch('gateway', { headers: { authorization: bearer } })",
+          "sources": [
+            "services/mobile.ts",
+            "services/gateway.ts"
+          ]
+        },
+        {
+          "from": "gateway",
+          "to": "reviews",
+          "kind": "HTTPS",
+          "title": "route",
+          "body": "route. API Gateway calls review-svc. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await fetch('reviews', { headers: { authorization: bearer } })",
+          "sources": [
+            "services/gateway.ts",
+            "services/reviews.ts"
+          ]
+        },
+        {
+          "from": "reviews",
+          "to": "t_reviews",
+          "kind": "SQL",
+          "title": "insert review",
+          "body": "insert review. review-svc reads/writes reviews. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "SELECT * FROM reviews WHERE id = $1",
+          "sources": [
+            "services/reviews.ts"
+          ]
+        },
+        {
+          "from": "reviews",
+          "to": "media",
+          "kind": "HTTPS",
+          "title": "attach photos",
+          "body": "attach photos. review-svc calls media-svc. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await fetch('media', { headers: { authorization: bearer } })",
+          "sources": [
+            "services/reviews.ts",
+            "services/media.ts"
+          ]
+        },
+        {
+          "from": "media",
+          "to": "s3",
+          "kind": "STORAGE",
+          "title": "upload",
+          "body": "upload. media-svc stores in AWS S3. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await s3.put(key, bytes)",
+          "sources": [
+            "services/media.ts",
+            "services/s3.ts"
+          ]
+        },
+        {
+          "from": "media",
+          "to": "blob",
+          "kind": "STORAGE",
+          "title": "cache",
+          "body": "cache. media-svc stores in blob-store. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await blob.put(key, bytes)",
+          "sources": [
+            "services/media.ts",
+            "services/blob.ts"
+          ]
+        },
+        {
+          "from": "reviews",
+          "to": "recs",
+          "kind": "QUEUE",
+          "title": "signal",
+          "body": "signal. review-svc enqueues to reco-svc. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await recs.send({ type, payload })",
+          "sources": [
+            "services/reviews.ts",
+            "services/recs.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "recommend",
+      "section": "Engagement",
+      "title": "Recommendations",
+      "blurb": "Personalised product recs.",
+      "steps": [
+        {
+          "from": "web",
+          "to": "gateway",
+          "kind": "HTTPS",
+          "title": "GET /recs",
+          "body": "GET /recs. Web App calls API Gateway. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await fetch('gateway', { headers: { authorization: bearer } })",
+          "sources": [
+            "services/web.ts",
+            "services/gateway.ts"
+          ]
+        },
+        {
+          "from": "gateway",
+          "to": "recs",
+          "kind": "HTTPS",
+          "title": "route",
+          "body": "route. API Gateway calls reco-svc. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await fetch('recs', { headers: { authorization: bearer } })",
+          "sources": [
+            "services/gateway.ts",
+            "services/recs.ts"
+          ]
+        },
+        {
+          "from": "recs",
+          "to": "redis",
+          "kind": "STORAGE",
+          "title": "cached recs",
+          "body": "cached recs. reco-svc stores in redis. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await redis.put(key, bytes)",
+          "sources": [
+            "services/recs.ts",
+            "services/redis.ts"
+          ]
+        },
+        {
+          "from": "recs",
+          "to": "t_reviews",
+          "kind": "SQL",
+          "title": "signals",
+          "body": "signals. reco-svc reads/writes reviews. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "SELECT * FROM reviews WHERE id = $1",
+          "sources": [
+            "services/recs.ts"
+          ]
+        },
+        {
+          "from": "recs",
+          "to": "t_orders",
+          "kind": "SQL",
+          "title": "history",
+          "body": "history. reco-svc reads/writes orders. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "SELECT * FROM orders WHERE id = $1",
+          "sources": [
+            "services/recs.ts"
+          ]
+        },
+        {
+          "from": "recs",
+          "to": "web",
+          "kind": "AI",
+          "title": "ranked list",
+          "body": "ranked list. reco-svc scores via Web App. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await web.rank(features)",
+          "sources": [
+            "services/recs.ts",
+            "services/web.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "admin-audit",
+      "section": "Ops",
+      "title": "Admin audit view",
+      "blurb": "Compliance reads the audit trail.",
+      "steps": [
+        {
+          "from": "admin",
+          "to": "gateway",
+          "kind": "HTTPS",
+          "title": "GET /audit",
+          "body": "GET /audit. Admin Console calls API Gateway. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await fetch('gateway', { headers: { authorization: bearer } })",
+          "sources": [
+            "services/admin.ts",
+            "services/gateway.ts"
+          ]
+        },
+        {
+          "from": "gateway",
+          "to": "analytics",
+          "kind": "HTTPS",
+          "title": "route",
+          "body": "route. API Gateway calls analytics-svc. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await fetch('analytics', { headers: { authorization: bearer } })",
+          "sources": [
+            "services/gateway.ts",
+            "services/analytics.ts"
+          ]
+        },
+        {
+          "from": "analytics",
+          "to": "t_audit",
+          "kind": "SQL",
+          "title": "read audit",
+          "body": "read audit. analytics-svc reads/writes audit_log. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "SELECT * FROM audit_log WHERE id = $1",
+          "sources": [
+            "services/analytics.ts"
+          ]
+        },
+        {
+          "from": "analytics",
+          "to": "segment",
+          "kind": "HTTPS",
+          "title": "forward",
+          "body": "forward. analytics-svc calls Segment. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await fetch('segment', { headers: { authorization: bearer } })",
+          "sources": [
+            "services/analytics.ts",
+            "services/segment.ts"
+          ]
+        },
+        {
+          "from": "analytics",
+          "to": "sentry",
+          "kind": "HTTPS",
+          "title": "tag errors",
+          "body": "tag errors. analytics-svc calls Sentry. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await fetch('sentry', { headers: { authorization: bearer } })",
+          "sources": [
+            "services/analytics.ts",
+            "services/sentry.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "partner-sync",
+      "section": "Ops",
+      "title": "Partner catalog sync",
+      "blurb": "B2B partner pushes inventory.",
+      "steps": [
+        {
+          "from": "partner",
+          "to": "lb",
+          "kind": "HTTPS",
+          "title": "POST /sync",
+          "body": "POST /sync. Partner Portal calls Load Balancer. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await fetch('lb', { headers: { authorization: bearer } })",
+          "sources": [
+            "services/partner.ts",
+            "services/lb.ts"
+          ]
+        },
+        {
+          "from": "lb",
+          "to": "gateway",
+          "kind": "HTTPS",
+          "title": "route",
+          "body": "route. Load Balancer calls API Gateway. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await fetch('gateway', { headers: { authorization: bearer } })",
+          "sources": [
+            "services/lb.ts",
+            "services/gateway.ts"
+          ]
+        },
+        {
+          "from": "gateway",
+          "to": "t_apikeys",
+          "kind": "SQL",
+          "title": "verify api key",
+          "body": "verify api key. API Gateway reads/writes api_keys. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "SELECT * FROM api_keys WHERE id = $1",
+          "sources": [
+            "services/gateway.ts"
+          ]
+        },
+        {
+          "from": "gateway",
+          "to": "catalog",
+          "kind": "HTTPS",
+          "title": "route",
+          "body": "route. API Gateway calls catalog-svc. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await fetch('catalog', { headers: { authorization: bearer } })",
+          "sources": [
+            "services/gateway.ts",
+            "services/catalog.ts"
+          ]
+        },
+        {
+          "from": "catalog",
+          "to": "t_products",
+          "kind": "SQL",
+          "title": "upsert",
+          "body": "upsert. catalog-svc reads/writes products. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "SELECT * FROM products WHERE id = $1",
+          "sources": [
+            "services/catalog.ts"
+          ]
+        },
+        {
+          "from": "catalog",
+          "to": "t_variants",
+          "kind": "SQL",
+          "title": "upsert variants",
+          "body": "upsert variants. catalog-svc reads/writes product_variants. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "SELECT * FROM product_variants WHERE id = $1",
+          "sources": [
+            "services/catalog.ts"
+          ]
+        },
+        {
+          "from": "catalog",
+          "to": "searchidx",
+          "kind": "HTTPS",
+          "title": "reindex",
+          "body": "reindex. catalog-svc calls search-index. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await fetch('searchidx', { headers: { authorization: bearer } })",
+          "sources": [
+            "services/catalog.ts",
+            "services/searchidx.ts"
+          ]
+        },
+        {
+          "from": "catalog",
+          "to": "webhooks_out_emit",
+          "kind": "QUEUE",
+          "title": "notify partners",
+          "body": "notify partners. catalog-svc enqueues to webhooks_out_emit. (synthetic step for the layout stress-test — bodies are generated, not traced.)",
+          "code": "await webhooks_out_emit.send({ type, payload })",
+          "sources": [
+            "services/catalog.ts",
+            "services/webhooks_out_emit.ts"
+          ]
+        }
+      ]
+    }
+  ]
+}

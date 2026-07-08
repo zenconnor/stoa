@@ -1,0 +1,6 @@
+{
+  "atlases": [
+    { "id": "large", "label": "ShopStack (~65 nodes)", "file": "large-flows.json" },
+    { "id": "sample", "label": "Taskly (small)", "file": "sample-flows.json" }
+  ]
+}
