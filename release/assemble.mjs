@@ -51,8 +51,8 @@ await mkdir(path.join(dist, "web", ".next"), { recursive: true });
 
 await cp(standalone, path.join(dist, "web", ".next", "standalone"), { recursive: true });
 
-await mkdir(path.join(dist, "bin"), { recursive: true });
-await cp(path.join(release, "bin", "stoa.js"), path.join(dist, "bin", "stoa.js"));
+// Ship the whole bin/ — stoa.js plus its skills.js + postinstall.js helpers.
+await cp(path.join(release, "bin"), path.join(dist, "bin"), { recursive: true });
 await chmod(path.join(dist, "bin", "stoa.js"), 0o755);
 
 // Bundle the Claude Code skill so the CLI can install it on first run.

@@ -12,6 +12,7 @@ const net = require("node:net");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
+const { installSkills } = require("./skills");
 
 const PKG_ROOT = path.resolve(__dirname, "..");
 const pkg = require(path.join(PKG_ROOT, "package.json"));
@@ -58,31 +59,20 @@ synced architecture files (opt out with --no-skill). The GUI is served on
 never in the target repo.`);
 }
 
-// Install the bundled Stoa skill for whichever coding agents the user has, the
-// same way for each: automatically on first run, idempotent (skips an existing
-// copy unless --reinstall-skill), opt-out via --no-skill, best-effort (never
-// blocks the GUI). Claude Code → ~/.claude/skills; Codex → ~/.agents/skills.
+// On first run, install the bundled Stoa skill for whichever coding agents are
+// present — Claude Code (~/.claude/skills) and Codex (~/.agents/skills) — the
+// same way for each: idempotent (skips an existing copy unless --reinstall-skill),
+// best-effort (never blocks the GUI), opt-out via --no-skill. Agents that aren't
+// installed are skipped silently; the install-time postinstall notice covers the
+// "no agent at all" case.
 function installSkill(opts) {
   if (!opts.installSkill) return;
-  if (!fs.existsSync(path.join(SKILL_SRC, "SKILL.md"))) return; // not bundled
-  const home = os.homedir();
-  const targets = [
-    {
-      label: "Claude Code",
-      skillsDir: path.join(process.env.CLAUDE_CONFIG_DIR || path.join(home, ".claude"), "skills"),
-    },
-    { label: "Codex", skillsDir: path.join(home, ".agents", "skills") },
-  ];
-  for (const { label, skillsDir } of targets) {
-    const dest = path.join(skillsDir, "stoa");
-    const already = fs.existsSync(path.join(dest, "SKILL.md"));
-    if (already && !opts.reinstallSkill) continue; // leave the user's copy as-is
-    try {
-      fs.mkdirSync(skillsDir, { recursive: true });
-      fs.cpSync(SKILL_SRC, dest, { recursive: true });
-      console.log(`  ${already ? "updated" : "installed"} ${label} skill → ${dest}`);
-    } catch (err) {
-      console.warn(`  note: couldn't install the ${label} skill (${err.message}); continuing.`);
+  const { done } = installSkills(SKILL_SRC, { reinstall: opts.reinstallSkill });
+  for (const d of done) {
+    if (d.error) {
+      console.warn(`  note: couldn't install the ${d.label} skill (${d.error}); continuing.`);
+    } else {
+      console.log(`  ${d.already ? "updated" : "installed"} ${d.label} skill → ${d.dest}`);
     }
   }
 }

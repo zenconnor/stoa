@@ -7,6 +7,9 @@
   "bin": {
     "stoa": "bin/stoa.js"
   },
+  "scripts": {
+    "postinstall": "node bin/postinstall.js"
+  },
   "files": [
     "bin/",
     "skills/",

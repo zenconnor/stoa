@@ -78,8 +78,11 @@ say "publishing $pkg_name@$pkg_ver → $REG"
 say "npx sanity: npx $pkg_name@latest --version"
 npx --yes "$pkg_name@latest" --version
 
-say "global install from the registry: npm install -g $pkg_name@latest"
-npm install -g "$pkg_name@latest"
+say "global install (no agent present yet — expect the postinstall 'skill not installed' notice)"
+npm install -g "$pkg_name@latest" --foreground-scripts >"$work/install.log" 2>&1 || { cat "$work/install.log"; exit 1; }
+grep -q "no Claude Code or Codex detected" "$work/install.log" \
+  || { echo "install-e2e: expected the 'no agent' postinstall notice; got:"; cat "$work/install.log"; exit 1; }
+say "postinstall reported no agent → skill not installed ✓"
 export PATH="$(npm prefix -g)/bin:$PATH" # ensure the freshly-linked bin resolves
 say "stoa --version → $(stoa --version)"
 
@@ -89,7 +92,10 @@ say "stoa init $app"
 stoa init "$app"
 [ -f "$app/architecture.md" ] || { echo "install-e2e: 'stoa init' did not scaffold architecture.md"; exit 1; }
 
-say "booting: stoa <app> --no-open, asserting HTTP 200 + skill install"
+# Simulate both agents being present so the on-run installer detects + installs them.
+mkdir -p "$HOME/.claude" "$HOME/.codex"
+
+say "booting: stoa <app> --no-open, asserting HTTP 200 + skill install (agents now present)"
 log="$work/stoa.log"
 stoa --no-open "$app" >"$log" 2>&1 &
 srv_pid=$!
