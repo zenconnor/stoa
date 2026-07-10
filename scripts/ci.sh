@@ -100,6 +100,7 @@ stage_check() {
 }
 
 stage_build() {
+  deps # `next build` needs web/node_modules — installs on a clean checkout (CI)
   bold build "assemble dist-npm (next build, standalone)"
   npm run --prefix "$ROOT" release
 }
